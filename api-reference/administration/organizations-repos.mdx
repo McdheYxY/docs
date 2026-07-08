@@ -1,0 +1,261 @@
+---
+title: "REST API Endpoints for Admin Organizations and Repos"
+sidebarTitle: "Orgs & Repos"
+description: "Admin-only API endpoints to create organizations and repositories on behalf of users. POST /admin/users/{username}/orgs and /repos."
+---
+
+These endpoints allow Gogs site administrators to provision organizations and repositories on behalf of any user. The Markdown rendering endpoints are available to all authenticated users and are included here as general-purpose utilities.
+
+<Note>
+  The organization and repository creation endpoints under `/admin/` require an **admin** access token. Requests using a regular user token will receive a `403 Forbidden` response.
+</Note>
+
+## Create an organization (admin)
+
+<code>POST /admin/users/\{username\}/orgs</code>
+
+Creates a new organization and assigns the specified user as its owner. This is the admin equivalent of a user creating their own organization.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user who will become the owner of the new organization.
+</ParamField>
+
+### Request body
+
+<ParamField body="username" type="string" required>
+  The unique login name (slug) for the new organization.
+</ParamField>
+
+<ParamField body="full_name" type="string">
+  The human-readable display name of the organization.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A short description of the organization's purpose.
+</ParamField>
+
+<ParamField body="website" type="string">
+  The organization's website URL.
+</ParamField>
+
+<ParamField body="location" type="string">
+  The organization's physical location.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/admin/users/jsmith/orgs \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "acme-corp",
+    "full_name": "ACME Corporation",
+    "description": "Infrastructure and tooling for ACME.",
+    "website": "https://acme.example.com",
+    "location": "Austin, TX"
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the newly created organization object.
+
+```json
+{
+  "id": 15,
+  "username": "acme-corp",
+  "full_name": "ACME Corporation",
+  "avatar_url": "https://gogs.example.com/avatars/15",
+  "description": "Infrastructure and tooling for ACME.",
+  "website": "https://acme.example.com",
+  "location": "Austin, TX"
+}
+```
+
+---
+
+## Create a repository for a user (admin)
+
+<code>POST /admin/users/\{username\}/repos</code>
+
+Creates a new repository and assigns it to the specified user as the owner. You can optionally initialize the repository with a README, `.gitignore`, and license file.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user who will own the new repository.
+</ParamField>
+
+### Request body
+
+<ParamField body="name" type="string" required>
+  The name of the new repository. Must be unique within the owner's account.
+</ParamField>
+
+<ParamField body="description" type="string">
+  An optional description of the repository.
+</ParamField>
+
+<ParamField body="private" type="boolean" default="false">
+  Whether the repository should be private. Defaults to `false` (public).
+</ParamField>
+
+<ParamField body="auto_init" type="boolean" default="false">
+  Whether to initialize the repository with a commit. Required if you specify `gitignores`, `license`, or `readme`.
+</ParamField>
+
+<ParamField body="gitignores" type="string">
+  A `.gitignore` template name to include in the initial commit (e.g., `Go`, `Python`, `Node`).
+</ParamField>
+
+<ParamField body="license" type="string">
+  A license template name to include in the initial commit (e.g., `MIT License`, `Apache License 2.0`).
+</ParamField>
+
+<ParamField body="readme" type="string" default="Default">
+  The README template to use for the initial commit.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/admin/users/jsmith/repos \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "my-new-repo",
+    "description": "A new project repository.",
+    "private": true,
+    "auto_init": true,
+    "gitignores": "Go",
+    "license": "MIT License",
+    "readme": "Default"
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the full repository object.
+
+```json
+{
+  "id": 101,
+  "owner": {
+    "id": 2,
+    "username": "jsmith",
+    "login": "jsmith",
+    "full_name": "John Smith",
+    "email": "jsmith@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/2"
+  },
+  "name": "my-new-repo",
+  "full_name": "jsmith/my-new-repo",
+  "description": "A new project repository.",
+  "private": true,
+  "fork": false,
+  "parent": null,
+  "empty": false,
+  "mirror": false,
+  "size": 4,
+  "html_url": "https://gogs.example.com/jsmith/my-new-repo",
+  "ssh_url": "git@gogs.example.com:jsmith/my-new-repo.git",
+  "clone_url": "https://gogs.example.com/jsmith/my-new-repo.git",
+  "website": "",
+  "stars_count": 0,
+  "forks_count": 0,
+  "watchers_count": 1,
+  "open_issues_count": 0,
+  "default_branch": "master",
+  "created_at": "2024-01-15T10:00:00Z",
+  "updated_at": "2024-01-15T10:00:00Z",
+  "permissions": {
+    "admin": true,
+    "push": true,
+    "pull": true
+  }
+}
+```
+
+---
+
+## Render a Markdown document
+
+<code>POST /markdown</code>
+
+Renders a Markdown string as HTML. You can optionally supply a repository context URL so that relative links and issue references are resolved correctly.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Request body
+
+<ParamField body="text" type="string" required>
+  The Markdown source text to render.
+</ParamField>
+
+<ParamField body="context" type="string">
+  A repository URL used to resolve relative links and references (e.g., `https://gogs.example.com/alice/myrepo`).
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/markdown \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "text": "# Hello\n\nThis is **bold** text and a [link](https://example.com).",
+    "context": "https://gogs.example.com/alice/myrepo"
+  }'
+```
+
+### Response
+
+Returns `200 OK` with the rendered HTML as a plain string (`text/html`).
+
+```
+"<h1>Hello</h1>\n<p>This is <strong>bold</strong> text and a <a href=\"https://example.com\">link</a>.</p>"
+```
+
+---
+
+## Render a Markdown document in raw mode
+
+<code>POST /markdown/raw</code>
+
+Renders a raw Markdown string as HTML without any repository context. The request body is sent as plain text rather than JSON.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Request body
+
+Send the Markdown source as a `text/plain` request body.
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/markdown/raw \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: text/plain' \
+  --data '# Hello
+
+This is **bold** text.'
+```
+
+### Response
+
+Returns `200 OK` with the rendered HTML as a plain string (`text/html`).
+
+```
+"<h1>Hello</h1>\n<p>This is <strong>bold</strong> text.</p>"
+```

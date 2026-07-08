@@ -1,0 +1,260 @@
+---
+title: "REST API Endpoints for User Administration"
+sidebarTitle: "Users"
+description: "Admin-only endpoints to create, edit, and delete user accounts, and manage SSH keys for users. POST /admin/users."
+---
+
+These endpoints allow Gogs site administrators to manage user accounts and SSH public keys programmatically. They are useful for automating user provisioning in enterprise or self-hosted deployments.
+
+<Note>
+  All endpoints on this page require an **admin** access token. Requests using a regular user token will receive a `403 Forbidden` response. Ensure your token belongs to an account with site admin privileges.
+</Note>
+
+## Create a new user
+
+<code>POST /admin/users</code>
+
+Creates a new user account on the Gogs instance. You can optionally trigger a welcome notification email to the new user.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Request body
+
+<ParamField body="username" type="string" required>
+  The login username for the new account. Must be unique on the instance.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  The email address for the new user account. Must be a valid email and unique on the instance.
+</ParamField>
+
+<ParamField body="password" type="string">
+  The initial password for the account. If omitted, the user must reset their password before logging in.
+</ParamField>
+
+<ParamField body="full_name" type="string">
+  The user's display name.
+</ParamField>
+
+<ParamField body="source_id" type="integer">
+  The ID of an external authentication source (e.g., LDAP). Use `0` for local authentication.
+</ParamField>
+
+<ParamField body="login_name" type="string">
+  The login name used by the external authentication source. Required when `source_id` is non-zero.
+</ParamField>
+
+<ParamField body="send_notify" type="boolean">
+  Whether to send a welcome notification email to the new user's email address.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/admin/users \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "newuser",
+    "email": "newuser@example.com",
+    "password": "s3cur3P@ssword",
+    "full_name": "New User",
+    "send_notify": true
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the newly created user object.
+
+```json
+{
+  "id": 42,
+  "username": "newuser",
+  "login": "newuser",
+  "full_name": "New User",
+  "email": "newuser@example.com",
+  "avatar_url": "https://gogs.example.com/avatars/42"
+}
+```
+
+<Note>
+  The `login` field is an alias for `username`, included for GitHub API compatibility.
+</Note>
+
+---
+
+## Edit an existing user
+
+<code>PATCH /admin/users/\{username\}</code>
+
+Updates one or more properties of an existing user account. You can use this to change the user's email, toggle admin status, update resource limits, and more.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username of the account to update.
+</ParamField>
+
+### Request body
+
+<ParamField body="email" type="string" required>
+  The user's email address.
+</ParamField>
+
+<ParamField body="full_name" type="string">
+  The user's display name.
+</ParamField>
+
+<ParamField body="password" type="string">
+  A new password for the account.
+</ParamField>
+
+<ParamField body="source_id" type="integer">
+  The ID of an external authentication source.
+</ParamField>
+
+<ParamField body="login_name" type="string">
+  The login name used by the external authentication source.
+</ParamField>
+
+<ParamField body="website" type="string">
+  The user's personal website URL.
+</ParamField>
+
+<ParamField body="location" type="string">
+  The user's self-reported location.
+</ParamField>
+
+<ParamField body="active" type="boolean">
+  Whether the account is active. Set to `false` to suspend the user.
+</ParamField>
+
+<ParamField body="admin" type="boolean">
+  Whether to grant or revoke site admin privileges.
+</ParamField>
+
+<ParamField body="allow_git_hook" type="boolean">
+  Whether the user is permitted to create Git hooks in their repositories.
+</ParamField>
+
+<ParamField body="allow_import_local" type="boolean">
+  Whether the user is permitted to import repositories from the local filesystem.
+</ParamField>
+
+<ParamField body="max_repo_creation" type="integer">
+  The maximum number of repositories the user may create. Set to `-1` for no limit.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/admin/users/newuser \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "email": "newuser@example.com",
+    "active": true,
+    "max_repo_creation": 50
+  }'
+```
+
+### Response
+
+Returns `200 OK` with the updated user object.
+
+```json
+{
+  "id": 42,
+  "username": "newuser",
+  "login": "newuser",
+  "full_name": "New User",
+  "email": "newuser@example.com",
+  "avatar_url": "https://gogs.example.com/avatars/42"
+}
+```
+
+---
+
+## Delete a user
+
+<code>DELETE /admin/users/\{username\}</code>
+
+Permanently deletes a user account. This action cannot be undone.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username of the account to delete.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/admin/users/newuser \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+## Create a public key for a user
+
+<code>POST /admin/users/\{username\}/keys</code>
+
+Adds an SSH public key to a user's account, enabling them to authenticate Git operations over SSH.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username of the account to which the key should be added.
+</ParamField>
+
+### Request body
+
+<ParamField body="title" type="string" required>
+  A human-readable label for the key (e.g., `Work Laptop`).
+</ParamField>
+
+<ParamField body="key" type="string" required>
+  The full public key string, typically beginning with `ssh-rsa`, `ssh-ed25519`, etc.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/admin/users/newuser/keys \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "title": "Work Laptop",
+    "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... user@host"
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the new key object.
+
+```json
+{
+  "id": 7,
+  "key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI... user@host",
+  "url": "https://gogs.example.com/api/v1/user/keys/7",
+  "title": "Work Laptop",
+  "created_at": "2024-01-15T10:00:00Z"
+}
+```

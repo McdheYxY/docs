@@ -1,0 +1,335 @@
+---
+title: "REST API Endpoints for User Profiles"
+sidebarTitle: "Profile"
+description: "Get the authenticated user, look up any user by username, and search for users. GET /user, GET /users/{username}, GET /users/search."
+---
+
+These endpoints let you retrieve profile information for the authenticated user or any other user on the instance, search across all accounts, and manage the email addresses associated with your account.
+
+---
+
+## Get the authenticated user
+
+<code>GET /user</code>
+
+Returns the profile of the currently authenticated user.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  The user's login name.
+</ResponseField>
+
+<ResponseField name="login" type="string">
+  Alias of `username` for GitHub API compatibility.
+</ResponseField>
+
+<ResponseField name="full_name" type="string">
+  The user's display name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's primary email address.
+</ResponseField>
+
+<ResponseField name="avatar_url" type="string">
+  URL to the user's avatar image.
+</ResponseField>
+
+```json 200
+{
+  "id": 123,
+  "username": "alice",
+  "login": "alice",
+  "full_name": "Alice Smith",
+  "email": "alice@example.com",
+  "avatar_url": "<string>"
+}
+```
+
+---
+
+## Get a single user
+
+<code>GET /users/\{username\}</code>
+
+Returns the public profile of any user on the instance.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user to look up.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/alice \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  The user's login name.
+</ResponseField>
+
+<ResponseField name="login" type="string">
+  Alias of `username` for GitHub API compatibility.
+</ResponseField>
+
+<ResponseField name="full_name" type="string">
+  The user's display name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's primary email address.
+</ResponseField>
+
+<ResponseField name="avatar_url" type="string">
+  URL to the user's avatar image.
+</ResponseField>
+
+```json 200
+{
+  "id": 123,
+  "username": "alice",
+  "login": "alice",
+  "full_name": "Alice Smith",
+  "email": "alice@example.com",
+  "avatar_url": "<string>"
+}
+```
+
+---
+
+## Search for users
+
+<code>GET /users/search</code>
+
+Searches for users by username keyword. Returns a list of matching user profiles.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Query Parameters
+
+<ParamField query="q" type="string" required>
+  Keyword to match against usernames.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="10">
+  Maximum number of results to return.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url 'https://gogs.example.com/api/v1/users/search?q=alice&limit=10' \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+<ResponseField name="data" type="object[]">
+  Array of matching user objects. Each object contains `id`, `username`, `login`, `full_name`, `email`, and `avatar_url`.
+</ResponseField>
+
+<ResponseField name="ok" type="boolean">
+  Indicates whether the request was successful.
+</ResponseField>
+
+```json 200
+{
+  "data": [
+    {
+      "id": 123,
+      "username": "alice",
+      "login": "alice",
+      "full_name": "Alice Smith",
+      "email": "alice@example.com",
+      "avatar_url": "<string>"
+    }
+  ],
+  "ok": true
+}
+```
+
+---
+
+## List email addresses
+
+<code>GET /user/emails</code>
+
+Returns all email addresses associated with your account.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/emails \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+Returns an array of email objects.
+
+<ResponseField name="email" type="string">
+  The email address.
+</ResponseField>
+
+<ResponseField name="verified" type="boolean">
+  Whether the email address has been verified.
+</ResponseField>
+
+<ResponseField name="primary" type="boolean">
+  Whether this is the account's primary email address.
+</ResponseField>
+
+```json 200
+[
+  {
+    "email": "alice@example.com",
+    "verified": true,
+    "primary": true
+  }
+]
+```
+
+---
+
+## Add email addresses
+
+<code>POST /user/emails</code>
+
+Adds one or more email addresses to your account.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Request Body
+
+<ParamField body="emails" type="string[]" required>
+  An array of email addresses to add.
+</ParamField>
+
+### Example
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/user/emails \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "emails": ["newalias@example.com"]
+  }'
+```
+
+### Response
+
+Returns an array of the newly added email objects.
+
+<ResponseField name="email" type="string">
+  The email address.
+</ResponseField>
+
+<ResponseField name="verified" type="boolean">
+  Whether the email address has been verified.
+</ResponseField>
+
+<ResponseField name="primary" type="boolean">
+  Whether this is the account's primary email address.
+</ResponseField>
+
+```json 200
+[
+  {
+    "email": "newalias@example.com",
+    "verified": true,
+    "primary": false
+  }
+]
+```
+
+---
+
+## Delete email addresses
+
+<code>DELETE /user/emails</code>
+
+Removes one or more email addresses from your account.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Request Body
+
+<ParamField body="emails" type="string[]" required>
+  An array of email addresses to delete.
+</ParamField>
+
+### Example
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/user/emails \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "emails": ["oldalias@example.com"]
+  }'
+```
+
+### Response
+
+```
+204 No Content
+```
+
+The specified email addresses have been successfully removed. No response body is returned.

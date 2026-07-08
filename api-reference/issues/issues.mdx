@@ -1,0 +1,399 @@
+---
+title: "REST API Endpoints for Issues"
+sidebarTitle: "Issues"
+description: "Create, read, update, and list issues in Gogs repositories. POST /repos/{owner}/{repo}/issues and related endpoints."
+---
+
+Issues are the primary way to track bugs, enhancements, and tasks within a Gogs repository. All issue endpoints require authentication via a personal access token.
+
+## Create an issue
+
+<code>POST /repos/\{owner\}/\{repo\}/issues</code>
+
+Creates a new issue in the specified repository. The authenticated user becomes the issue author.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+### Request body
+
+<ParamField body="title" type="string" required>
+  The title of the issue.
+</ParamField>
+
+<ParamField body="body" type="string">
+  The body text of the issue. Supports Markdown.
+</ParamField>
+
+<ParamField body="assignee" type="string">
+  The username of the user to assign this issue to.
+</ParamField>
+
+<ParamField body="milestone" type="integer">
+  The ID of the milestone to associate with this issue.
+</ParamField>
+
+<ParamField body="labels" type="integer[]">
+  An array of label IDs to attach to the issue.
+</ParamField>
+
+<ParamField body="closed" type="boolean" default="false">
+  Whether to create the issue in a closed state.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "title": "Fix login redirect bug",
+    "body": "After a successful login, the user is redirected to a blank page.",
+    "assignee": "jsmith",
+    "milestone": 3,
+    "labels": [1, 4]
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the newly created issue object.
+
+```json
+{
+  "id": 123,
+  "number": 42,
+  "state": "open",
+  "title": "Fix login redirect bug",
+  "body": "After a successful login, the user is redirected to a blank page.",
+  "user": {
+    "id": 1,
+    "username": "alice",
+    "login": "alice",
+    "full_name": "Alice Smith",
+    "email": "alice@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/1"
+  },
+  "labels": [
+    {
+      "id": 1,
+      "name": "bug",
+      "color": "#ee0701",
+      "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+    }
+  ],
+  "assignee": {
+    "id": 2,
+    "username": "jsmith",
+    "login": "jsmith",
+    "full_name": "John Smith",
+    "email": "jsmith@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/2"
+  },
+  "milestone": {
+    "id": 3,
+    "title": "v1.0",
+    "description": "First stable release",
+    "open_issues": 5,
+    "closed_issues": 12,
+    "closed_at": null,
+    "due_on": "2024-03-01T00:00:00Z"
+  },
+  "comments": 0,
+  "pull_request": null,
+  "created_at": "2024-01-15T10:30:00Z",
+  "updated_at": "2024-01-15T10:30:00Z"
+}
+```
+
+---
+
+## Get a single issue
+
+<code>GET /repos/\{owner\}/\{repo\}/issues/\{index\}</code>
+
+Retrieves a single issue from the specified repository by its index number.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue within the repository (not the global ID).
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with the issue object.
+
+```json
+{
+  "id": 123,
+  "number": 42,
+  "state": "open",
+  "title": "Fix login redirect bug",
+  "body": "After a successful login, the user is redirected to a blank page.",
+  "user": {
+    "id": 1,
+    "username": "alice",
+    "login": "alice",
+    "full_name": "Alice Smith",
+    "email": "alice@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/1"
+  },
+  "labels": [
+    {
+      "id": 1,
+      "name": "bug",
+      "color": "#ee0701",
+      "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+    }
+  ],
+  "assignee": null,
+  "milestone": null,
+  "comments": 3,
+  "pull_request": null,
+  "created_at": "2024-01-15T10:30:00Z",
+  "updated_at": "2024-01-16T08:00:00Z"
+}
+```
+
+---
+
+## Edit an issue
+
+<code>PATCH /repos/\{owner\}/\{repo\}/issues/\{index\}</code>
+
+Updates one or more fields of an existing issue. Only provide the fields you want to change — all fields are optional.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue within the repository.
+</ParamField>
+
+### Request body
+
+<ParamField body="title" type="string">
+  A new title for the issue.
+</ParamField>
+
+<ParamField body="body" type="string">
+  Updated body text for the issue. Supports Markdown.
+</ParamField>
+
+<ParamField body="assignee" type="string">
+  The username to assign the issue to. Pass an empty string to unassign.
+</ParamField>
+
+<ParamField body="milestone" type="integer">
+  The ID of a milestone to associate. Pass `0` to clear the milestone.
+</ParamField>
+
+<ParamField body="state" type="string">
+  The new state of the issue. One of `open` or `closed`.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "title": "Fix login redirect bug (confirmed)",
+    "state": "closed"
+  }'
+```
+
+### Response
+
+Returns `200 OK` with the updated issue object.
+
+```json
+{
+  "id": 123,
+  "number": 42,
+  "state": "closed",
+  "title": "Fix login redirect bug (confirmed)",
+  "body": "After a successful login, the user is redirected to a blank page.",
+  "user": {
+    "id": 1,
+    "username": "alice",
+    "login": "alice",
+    "full_name": "Alice Smith",
+    "email": "alice@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/1"
+  },
+  "labels": [],
+  "assignee": null,
+  "milestone": null,
+  "comments": 3,
+  "pull_request": null,
+  "created_at": "2024-01-15T10:30:00Z",
+  "updated_at": "2024-01-20T14:00:00Z"
+}
+```
+
+---
+
+## List issues for a repository
+
+<code>GET /repos/\{owner\}/\{repo\}/issues</code>
+
+Returns a list of all issues for the specified repository. By default, only open issues are returned.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of issue objects.
+
+```json
+[
+  {
+    "id": 123,
+    "number": 42,
+    "state": "open",
+    "title": "Fix login redirect bug",
+    "body": "After a successful login, the user is redirected to a blank page.",
+    "user": {
+      "id": 1,
+      "username": "alice",
+      "login": "alice",
+      "full_name": "Alice Smith",
+      "email": "alice@example.com",
+      "avatar_url": "https://gogs.example.com/avatars/1"
+    },
+    "labels": [],
+    "assignee": null,
+    "milestone": null,
+    "comments": 0,
+    "pull_request": null,
+    "created_at": "2024-01-15T10:30:00Z",
+    "updated_at": "2024-01-15T10:30:00Z"
+  }
+]
+```
+
+---
+
+## List user issues
+
+<code>GET /user/issues</code>
+
+Returns all issues assigned to the currently authenticated user across all repositories they have access to.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Query parameters
+
+<ParamField query="page" type="integer">
+  Page number for paginated results. Defaults to `1`.
+</ParamField>
+
+<ParamField query="state" type="string" default="open">
+  Filter issues by state. One of `open` or `closed`.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url 'https://gogs.example.com/api/v1/user/issues?state=open&page=1' \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of issue objects across all accessible repositories.
+
+```json
+[
+  {
+    "id": 123,
+    "number": 42,
+    "state": "open",
+    "title": "Fix login redirect bug",
+    "body": "After a successful login, the user is redirected to a blank page.",
+    "user": {
+      "id": 1,
+      "username": "alice",
+      "login": "alice",
+      "full_name": "Alice Smith",
+      "email": "alice@example.com",
+      "avatar_url": "https://gogs.example.com/avatars/1"
+    },
+    "labels": [],
+    "assignee": {
+      "id": 1,
+      "username": "alice",
+      "login": "alice",
+      "full_name": "Alice Smith",
+      "email": "alice@example.com",
+      "avatar_url": "https://gogs.example.com/avatars/1"
+    },
+    "milestone": null,
+    "comments": 0,
+    "pull_request": null,
+    "created_at": "2024-01-15T10:30:00Z",
+    "updated_at": "2024-01-15T10:30:00Z"
+  }
+]
+```

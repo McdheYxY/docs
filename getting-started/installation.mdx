@@ -1,0 +1,188 @@
+---
+title: "Install Gogs on Linux, macOS, or Windows"
+sidebarTitle: "Installation"
+description: "Step-by-step instructions to install Gogs using a pre-built binary, Docker, or a package manager, including database setup and first-run configuration."
+---
+
+## Prerequisites
+
+Before you install Gogs, make sure your environment meets the following requirements:
+
+1. **Database** — one of:
+   - MySQL >= 5.7
+   - MariaDB >= 10.3
+   - PostgreSQL >= 9.6
+   - SQLite 3 _(no separate database server required)_
+2. **Git** >= 1.8.3, installed on both the server and every client that will push or pull.
+3. **SSH server** — only required when enabling Git over SSH (e.g., `git clone git@gogs.example.com:...`). A built-in SSH server is also available so you do not need to configure your system's OpenSSH daemon.
+
+<Note>
+**Windows users:**
+- When using the built-in SSH server, `ssh-keygen` must be installed and available on `%PATH%`.
+- On Windows 10 or newer, install [OpenSSH for Windows](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_install_firstuse).
+- On older Windows versions, use [Cygwin OpenSSH](http://docs.oracle.com/cd/E24628_01/install.121/e22624/preinstall_req_cygwin_ssh.htm) or [Copssh](https://www.itefix.net/copssh) as alternatives.
+</Note>
+
+---
+
+## Initialize the Database
+
+Skip this section if you are using SQLite 3 — Gogs creates the SQLite file automatically.
+
+For MySQL, MariaDB, or PostgreSQL, create the database and user before starting Gogs for the first time.
+
+<Tabs>
+  <Tab title="PostgreSQL">
+    Run the following two commands against your PostgreSQL server to create a dedicated user and database:
+
+    ```sql
+    psql -c "CREATE USER gogs WITH PASSWORD '{YOUR_PASSWORD}';"
+    psql -c "CREATE DATABASE gogs OWNER gogs ENCODING 'UTF8';"
+    ```
+
+    Replace `{YOUR_PASSWORD}` with a strong password. You will reference it in `app.ini` later.
+  </Tab>
+  <Tab title="MySQL / MariaDB">
+    Use the [bundled initialization script](https://github.com/gogs/gogs/blob/main/scripts/mysql.sql) that ships with Gogs. It creates the database with correct character encoding and automatically applies the appropriate InnoDB settings for older MariaDB releases:
+
+    ```bash
+    mysql -u root -p < scripts/mysql.sql
+    ```
+
+    <Note>
+      In `app.ini`, set `TYPE = mysql` under `[database]` for **both** MySQL and MariaDB. Gogs communicates with MariaDB through the MySQL wire protocol.
+    </Note>
+  </Tab>
+</Tabs>
+
+---
+
+## Install Gogs
+
+<Tabs>
+  <Tab title="Pre-built Binary">
+    Download the release archive for your platform from either source:
+
+    - **[dl.gogs.io](https://dl.gogs.io)** — official distribution mirror
+    - **[GitHub Releases](https://github.com/gogs/gogs/releases)** — all tagged releases with checksums
+
+    Extract the archive, then start the server:
+
+    ```bash
+    gogs web
+    ```
+
+    Run `gogs web --help` to see all available startup options.
+
+    <Note>
+      **Windows users:** Release archives whose filename contains `mws` include built-in Windows service support. If you prefer to manage the process with [NSSM](https://nssm.cc), download the standard (non-`mws`) archive instead.
+    </Note>
+  </Tab>
+  <Tab title="Docker">
+    Gogs provides two Docker image variants. Choose the one that fits your deployment model:
+
+    | Image | Description |
+    |---|---|
+    | [`docker-next`](https://github.com/gogs/gogs/blob/main/docker-next/README.md) | Modern, non-root, cloud-native image. Recommended for new deployments. No legacy container options. |
+    | [`docker`](https://github.com/gogs/gogs/blob/main/docker/README.md) | Traditional, root-privileged image. Offers extensive container configuration options for existing setups. |
+
+    Pull and run the modern image:
+
+    ```bash
+    docker run -d \
+      --name gogs \
+      -p 3000:3000 \
+      -v /path/to/data:/data \
+      gogs/gogs-next
+    ```
+  </Tab>
+  <Tab title="Packages">
+    The following packages are maintained by third-party contributors. Use them at your own risk.
+
+    | Source | Channel | Notes |
+    |---|---|---|
+    | [Arch User Repository](https://aur.archlinux.org/packages/gogs/) | Stable releases | See the [Arch Linux Wiki entry](https://wiki.archlinux.org/title/Gogs) for detailed setup instructions. |
+  </Tab>
+</Tabs>
+
+---
+
+## Configure Gogs
+
+Gogs reads its configuration from `custom/conf/app.ini`. This file **overlays** the compiled-in defaults, so it only needs to contain the keys you want to override.
+
+<Note>
+  By default, the `custom/` directory is expected to sit next to the `gogs` binary. To put it elsewhere — for example `/etc/gogs` — set the `GOGS_CUSTOM` environment variable before starting the server:
+
+  ```bash
+  export GOGS_CUSTOM=/etc/gogs
+  gogs web
+  ```
+</Note>
+
+The following example configures Gogs to use a local PostgreSQL database and serve over HTTPS:
+
+```ini
+RUN_MODE = prod
+
+[server]
+EXTERNAL_URL = https://gogs.example.com/
+DOMAIN       = gogs.example.com
+
+[database]
+TYPE     = postgres
+HOST     = 127.0.0.1:5432
+NAME     = gogs
+USER     = gogs
+PASSWORD = ${GOGS_DATABASE_PASSWORD}
+
+[security]
+SECRET_KEY = ${GOGS_SECURITY_SECRET_KEY}
+```
+
+Key points about this configuration:
+
+| Key | Purpose |
+|---|---|
+| `RUN_MODE` | Set to `prod` for production deployments (enables caching and error suppression). |
+| `EXTERNAL_URL` | The full public URL users access your instance through, including scheme and trailing slash. |
+| `DOMAIN` | The hostname component of `EXTERNAL_URL`, used for cookie scoping and SSH clone URLs. |
+| `[database] TYPE` | The database backend: `postgres`, `mysql`, or `sqlite3`. Use `mysql` for both MySQL and MariaDB. |
+| `SECRET_KEY` | A secret used to sign sessions and tokens. **Must** be changed from the default before Gogs will start. |
+
+<Warning>
+  `SECRET_KEY` must be set to a unique, unguessable string — for example, a UUID from [uuidgenerator.net](https://www.uuidgenerator.net). **Gogs refuses to start while it is still using the unsafe compiled-in default.**
+</Warning>
+
+### Environment Variable Expansion
+
+Any value in `app.ini` that uses `${VARIABLE_NAME}` syntax is expanded from the process environment at startup. This keeps secrets out of the config file on disk:
+
+```bash
+export GOGS_DATABASE_PASSWORD="s3cr3t-db-pass"
+export GOGS_SECURITY_SECRET_KEY="550e8400-e29b-41d4-a716-446655440000"
+gogs web
+```
+
+Under a service manager, use the equivalent mechanism — for example `Environment=` directives in a systemd unit file. Plain literal values work too if you prefer them: `PASSWORD = hunter2`.
+
+---
+
+## Create the First Admin User
+
+The first user to register through the web UI automatically becomes the administrator. Alternatively, create the admin account from the command line before anyone else signs up:
+
+```bash
+gogs admin create-user \
+  --name admin \
+  --password ${PASSWORD} \
+  --email admin@example.com \
+  --admin \
+  --config custom/conf/app.ini
+```
+
+<Note>
+  This command must run **on the same server** as Gogs. It connects to the database directly and reads `custom/conf/app.ini` from disk, so it requires access to both.
+</Note>
+
+Once the server is running and the admin account exists, open `EXTERNAL_URL` in your browser to create your first repository.

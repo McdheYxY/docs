@@ -1,72 +1,121 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "theme": "almond",
+  "name": "Gogs",
+  "favicon": "https://media.brand.dev/d16cfab8-e7b1-4328-8675-9a5c0fdff69e.png",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#ee554b",
+    "light": "#e7d0af",
+    "dark": "#62514a"
   },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+  "font": {
+    "headings": { "family": "Geist" },
+    "body": { "family": "Geist" }
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "type": "github",
+      "href": "https://github.com/gogs/gogs"
     }
   },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/installation"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "fine-tuning/configuration-primer",
+              "fine-tuning/reverse-proxy",
+              "fine-tuning/run-as-service"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "advancing/authentication",
+              "advancing/webhooks",
+              "advancing/git-lfs",
+              "advancing/custom-templates",
+              "advancing/localization"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "advancing/cli-reference"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "asking/faq",
+              "asking/troubleshooting",
+              "asking/release-strategy"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Users",
+            "pages": [
+              "api-reference/users/authentication",
+              "api-reference/users/profile",
+              "api-reference/users/ssh-keys",
+              "api-reference/users/following"
+            ]
+          },
+          {
+            "group": "Repositories",
+            "pages": [
+              "api-reference/repositories/manage",
+              "api-reference/repositories/contents",
+              "api-reference/repositories/branches-tags",
+              "api-reference/repositories/collaborators",
+              "api-reference/repositories/webhooks"
+            ]
+          },
+          {
+            "group": "Issues",
+            "pages": [
+              "api-reference/issues/issues",
+              "api-reference/issues/labels-milestones",
+              "api-reference/issues/comments"
+            ]
+          },
+          {
+            "group": "Organizations",
+            "pages": [
+              "api-reference/organizations/organizations",
+              "api-reference/organizations/teams"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "api-reference/administration/users",
+              "api-reference/administration/organizations-repos"
+            ]
+          }
+        ]
+      }
     ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
   }
 }

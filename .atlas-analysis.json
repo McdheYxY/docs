@@ -1,0 +1,148 @@
+{
+  "projectType": "saas",
+  "projectName": "Gogs",
+  "projectDescription": "A painless, self-hosted Git service that runs as a single lightweight binary on Linux, macOS, Windows, and ARM systems.",
+  "theme": "almond",
+  "primaryColor": "#ee554b",
+  "lightColor": "#e7d0af",
+  "darkColor": "#62514a",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "getting-started/installation"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "fine-tuning/configuration-primer",
+              "fine-tuning/reverse-proxy",
+              "fine-tuning/run-as-service"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "advancing/authentication",
+              "advancing/webhooks",
+              "advancing/git-lfs",
+              "advancing/custom-templates",
+              "advancing/localization"
+            ]
+          },
+          {
+            "group": "CLI",
+            "pages": [
+              "advancing/cli-reference"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "asking/faq",
+              "asking/troubleshooting",
+              "asking/release-strategy"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Users",
+            "pages": [
+              "api-reference/users/authentication",
+              "api-reference/users/profile",
+              "api-reference/users/ssh-keys",
+              "api-reference/users/following"
+            ]
+          },
+          {
+            "group": "Repositories",
+            "pages": [
+              "api-reference/repositories/manage",
+              "api-reference/repositories/contents",
+              "api-reference/repositories/branches-tags",
+              "api-reference/repositories/collaborators",
+              "api-reference/repositories/webhooks"
+            ]
+          },
+          {
+            "group": "Issues",
+            "pages": [
+              "api-reference/issues/issues",
+              "api-reference/issues/labels-milestones",
+              "api-reference/issues/comments"
+            ]
+          },
+          {
+            "group": "Organizations",
+            "pages": [
+              "api-reference/organizations/organizations",
+              "api-reference/organizations/teams"
+            ]
+          },
+          {
+            "group": "Administration",
+            "pages": [
+              "api-reference/administration/users",
+              "api-reference/administration/organizations-repos"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Self-hosted Git repositories with web UI",
+    "Git over SSH and HTTP/HTTPS",
+    "Issue tracker with labels and milestones",
+    "Organizations and teams with access control",
+    "Repository mirroring and forking",
+    "Webhooks for push and repository events",
+    "Git LFS support for large file storage",
+    "LDAP, SMTP, PAM, and HTTP header authentication",
+    "RESTful API compatible with GitHub API v3",
+    "Lightweight: runs on 64 MiB RAM",
+    "Cross-platform binary (Linux, macOS, Windows, ARM)",
+    "Docker support",
+    "Reverse proxy support (Caddy, NGINX, Apache, IIS)"
+  ],
+  "publicApiSurface": [
+    "GET /api/v1/user",
+    "POST /api/v1/users/{username}/tokens",
+    "GET /api/v1/users/{username}",
+    "POST /api/v1/user/repos",
+    "GET /api/v1/repos/{owner}/{repo}",
+    "DELETE /api/v1/repos/{owner}/{repo}",
+    "GET /api/v1/repos/{owner}/{repo}/contents/{filepath}",
+    "GET /api/v1/repos/{owner}/{repo}/branches",
+    "GET /api/v1/repos/{owner}/{repo}/commits",
+    "POST /api/v1/repos/{owner}/{repo}/issues",
+    "GET /api/v1/repos/{owner}/{repo}/issues",
+    "POST /api/v1/repos/{owner}/{repo}/hooks",
+    "GET /api/v1/repos/{owner}/{repo}/hooks",
+    "GET /api/v1/orgs/{orgname}",
+    "POST /api/v1/orgs/{orgname}/repos",
+    "gogs web",
+    "gogs admin create-user",
+    "gogs admin delete-inactive-users",
+    "gogs admin collect-garbage",
+    "gogs admin rewrite-authorized-keys",
+    "gogs backup",
+    "gogs restore"
+  ]
+}

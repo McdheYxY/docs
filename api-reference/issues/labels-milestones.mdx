@@ -1,0 +1,781 @@
+---
+title: "REST API Endpoints for Labels and Milestones"
+sidebarTitle: "Labels & Milestones"
+description: "Manage issue labels and milestones in Gogs. Create, update, delete labels; create, list, and delete milestones."
+---
+
+Labels let you categorize issues by type, priority, or any custom classification. Milestones group issues under a shared goal or deadline. Both are scoped to a single repository.
+
+## Labels
+
+### Create a label
+
+<code>POST /repos/\{owner\}/\{repo\}/labels</code>
+
+Creates a new label in the specified repository.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+#### Request body
+
+<ParamField body="name" type="string" required>
+  The display name of the label.
+</ParamField>
+
+<ParamField body="color" type="string" required>
+  A hex color code with a leading `#` — for example, `#ee0701`.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/labels \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "bug",
+    "color": "#ee0701"
+  }'
+```
+
+#### Response
+
+Returns `201 Created` with the new label object.
+
+```json
+{
+  "id": 1,
+  "name": "bug",
+  "color": "#ee0701",
+  "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+}
+```
+
+---
+
+### Get a single label
+
+<code>GET /repos/\{owner\}/\{repo\}/labels/\{id\}</code>
+
+Retrieves a single label by its ID.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the label.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/labels/1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `200 OK` with the label object.
+
+```json
+{
+  "id": 1,
+  "name": "bug",
+  "color": "#ee0701",
+  "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+}
+```
+
+---
+
+### Update a label
+
+<code>PATCH /repos/\{owner\}/\{repo\}/labels/\{id\}</code>
+
+Updates an existing label's name or color. Only provide the fields you want to change.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the label.
+</ParamField>
+
+#### Request body
+
+<ParamField body="name" type="string">
+  A new display name for the label.
+</ParamField>
+
+<ParamField body="color" type="string">
+  A new hex color code with a leading `#`.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/labels/1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "color": "#d93f0b"
+  }'
+```
+
+#### Response
+
+Returns `200 OK` with the updated label object.
+
+```json
+{
+  "id": 1,
+  "name": "bug",
+  "color": "#d93f0b",
+  "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+}
+```
+
+---
+
+### Delete a label
+
+<code>DELETE /repos/\{owner\}/\{repo\}/labels/\{id\}</code>
+
+Permanently deletes a label from the repository. This also removes the label from any issues it was applied to.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the label to delete.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/labels/1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+### List all labels for a repository
+
+<code>GET /repos/\{owner\}/\{repo\}/labels</code>
+
+Returns all labels defined in the specified repository.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/labels \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `200 OK` with an array of label objects.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "bug",
+    "color": "#ee0701",
+    "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+  },
+  {
+    "id": 2,
+    "name": "enhancement",
+    "color": "#84b6eb",
+    "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/2"
+  }
+]
+```
+
+---
+
+### Add labels to an issue
+
+<code>POST /repos/\{owner\}/\{repo\}/issues/\{index\}/labels</code>
+
+Appends one or more labels to an existing issue. Labels already on the issue are not duplicated.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+#### Request body
+
+<ParamField body="labels" type="integer[]" required>
+  An array of label IDs to add to the issue.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/labels \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "labels": [1, 2]
+  }'
+```
+
+#### Response
+
+Returns `200 OK` with the full list of labels now on the issue.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "bug",
+    "color": "#ee0701",
+    "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+  },
+  {
+    "id": 2,
+    "name": "enhancement",
+    "color": "#84b6eb",
+    "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/2"
+  }
+]
+```
+
+---
+
+### List labels on an issue
+
+<code>GET /repos/\{owner\}/\{repo\}/issues/\{index\}/labels</code>
+
+Returns all labels currently applied to the specified issue.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/labels \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `200 OK` with an array of label objects.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "bug",
+    "color": "#ee0701",
+    "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/1"
+  }
+]
+```
+
+---
+
+### Remove a label from an issue
+
+<code>DELETE /repos/\{owner\}/\{repo\}/issues/\{index\}/labels/\{id\}</code>
+
+Removes a single label from an issue. The label itself is not deleted from the repository.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the label to remove.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/labels/1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+### Remove all labels from an issue
+
+<code>DELETE /repos/\{owner\}/\{repo\}/issues/\{index\}/labels</code>
+
+Removes every label from the specified issue in a single call.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/labels \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+### Replace all labels for an issue
+
+<code>PUT /repos/\{owner\}/\{repo\}/issues/\{index\}/labels</code>
+
+Replaces the entire set of labels on an issue with the provided list. Any existing labels not in the new list are removed.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+#### Request body
+
+<ParamField body="labels" type="integer[]" required>
+  The complete set of label IDs to apply. Passing an empty array removes all labels.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request PUT \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/labels \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "labels": [3, 5]
+  }'
+```
+
+#### Response
+
+Returns `200 OK` with the new complete set of labels on the issue.
+
+```json
+[
+  {
+    "id": 3,
+    "name": "wontfix",
+    "color": "#ffffff",
+    "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/3"
+  },
+  {
+    "id": 5,
+    "name": "help wanted",
+    "color": "#128a0c",
+    "url": "https://gogs.example.com/api/v1/repos/alice/myrepo/labels/5"
+  }
+]
+```
+
+---
+
+## Milestones
+
+### Create a milestone
+
+<code>POST /repos/\{owner\}/\{repo\}/milestones</code>
+
+Creates a new milestone for grouping issues toward a shared goal or deadline.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+#### Request body
+
+<ParamField body="title" type="string" required>
+  The title of the milestone.
+</ParamField>
+
+<ParamField body="description" type="string">
+  An optional description for the milestone.
+</ParamField>
+
+<ParamField body="due_on" type="string (date-time)">
+  The due date for the milestone in RFC 3339 format (e.g., `2024-06-01T00:00:00Z`).
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/milestones \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "title": "v1.0",
+    "description": "First stable release",
+    "due_on": "2024-06-01T00:00:00Z"
+  }'
+```
+
+#### Response
+
+Returns `201 Created` with the new milestone object.
+
+```json
+{
+  "id": 1,
+  "state": "open",
+  "title": "v1.0",
+  "description": "First stable release",
+  "open_issues": 0,
+  "closed_issues": 0,
+  "closed_at": null,
+  "due_on": "2024-06-01T00:00:00Z"
+}
+```
+
+---
+
+### Get a single milestone
+
+<code>GET /repos/\{owner\}/\{repo\}/milestones/\{id\}</code>
+
+Retrieves a single milestone by its ID.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the milestone.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/milestones/1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `200 OK` with the milestone object.
+
+```json
+{
+  "id": 1,
+  "state": "open",
+  "title": "v1.0",
+  "description": "First stable release",
+  "open_issues": 5,
+  "closed_issues": 12,
+  "closed_at": null,
+  "due_on": "2024-06-01T00:00:00Z"
+}
+```
+
+---
+
+### Edit a milestone
+
+<code>PATCH /repos/\{owner\}/\{repo\}/milestones/\{id\}</code>
+
+Updates an existing milestone's title, description, due date, or state.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the milestone.
+</ParamField>
+
+#### Request body
+
+<ParamField body="title" type="string">
+  A new title for the milestone.
+</ParamField>
+
+<ParamField body="description" type="string">
+  Updated description text.
+</ParamField>
+
+<ParamField body="due_on" type="string (date-time)">
+  A new due date in RFC 3339 format.
+</ParamField>
+
+<ParamField body="state" type="string">
+  The new state of the milestone. One of `open` or `closed`.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/milestones/1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "state": "closed"
+  }'
+```
+
+#### Response
+
+Returns `200 OK` with the updated milestone object.
+
+```json
+{
+  "id": 1,
+  "state": "closed",
+  "title": "v1.0",
+  "description": "First stable release",
+  "open_issues": 0,
+  "closed_issues": 17,
+  "closed_at": "2024-05-28T12:00:00Z",
+  "due_on": "2024-06-01T00:00:00Z"
+}
+```
+
+---
+
+### Delete a milestone
+
+<code>DELETE /repos/\{owner\}/\{repo\}/milestones/\{id\}</code>
+
+Permanently deletes a milestone. Issues associated with the milestone are not deleted; they are simply disassociated from it.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the milestone to delete.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/milestones/1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+### List milestones for a repository
+
+<code>GET /repos/\{owner\}/\{repo\}/milestones</code>
+
+Returns all milestones for the specified repository.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/milestones \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+Returns `200 OK` with an array of milestone objects.
+
+```json
+[
+  {
+    "id": 1,
+    "state": "open",
+    "title": "v1.0",
+    "description": "First stable release",
+    "open_issues": 5,
+    "closed_issues": 12,
+    "closed_at": null,
+    "due_on": "2024-06-01T00:00:00Z"
+  },
+  {
+    "id": 2,
+    "state": "open",
+    "title": "v1.1",
+    "description": "Bug-fix patch",
+    "open_issues": 2,
+    "closed_issues": 0,
+    "closed_at": null,
+    "due_on": null
+  }
+]
+```

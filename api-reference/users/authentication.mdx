@@ -1,0 +1,111 @@
+---
+title: "REST API Endpoints for Access Tokens"
+sidebarTitle: "Tokens"
+description: "Create and list personal access tokens for API authentication. POST /users/{username}/tokens and GET /users/{username}/tokens."
+---
+
+Personal access tokens are the recommended way to authenticate against the Gogs API. Use Basic auth once to create a token, then pass that token in the `Authorization` header for all subsequent requests.
+
+---
+
+## Create an access token
+
+<code>POST /users/\{username\}/tokens</code>
+
+Creates a new personal access token for the specified user. This endpoint uses Basic authentication (username and password) rather than an existing token.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Basic authentication header of the form `Basic <encoded-value>`, where `<encoded-value>` is the base64-encoded string `username:password`.
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username of the account to create a token for.
+</ParamField>
+
+### Request Body
+
+<ParamField body="name" type="string" required>
+  A descriptive name for the access token.
+</ParamField>
+
+### Example
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/users/alice/tokens \
+  --header 'Authorization: Basic <encoded-value>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "my-api-token"
+  }'
+```
+
+### Response
+
+<ResponseField name="name" type="string">
+  The name of the created access token.
+</ResponseField>
+
+<ResponseField name="sha1" type="string">
+  The token value. Store this securely — it is only shown once.
+</ResponseField>
+
+```json 201
+{
+  "name": "my-api-token",
+  "sha1": "<string>"
+}
+```
+
+---
+
+## List access tokens
+
+<code>GET /users/\{username\}/tokens</code>
+
+Returns a list of all personal access tokens belonging to the specified user.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Basic authentication header of the form `Basic <encoded-value>`, where `<encoded-value>` is the base64-encoded string `username:password`.
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username whose tokens you want to list.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/alice/tokens \
+  --header 'Authorization: Basic <encoded-value>'
+```
+
+### Response
+
+Returns an array of token objects.
+
+<ResponseField name="name" type="string">
+  The name of the access token.
+</ResponseField>
+
+<ResponseField name="sha1" type="string">
+  The token value.
+</ResponseField>
+
+```json 200
+[
+  {
+    "name": "<string>",
+    "sha1": "<string>"
+  }
+]
+```

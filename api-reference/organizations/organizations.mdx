@@ -1,0 +1,260 @@
+---
+title: "REST API Endpoints for Organizations"
+sidebarTitle: "Organizations"
+description: "Get, list, create, and edit Gogs organizations. GET /orgs/{orgname}, POST /admin/orgs, PATCH /orgs/{orgname}."
+---
+
+Organizations in Gogs are shared accounts that allow multiple users to collaborate across repositories. You can retrieve, list, create, and update organizations through these endpoints.
+
+## Get an organization
+
+<code>GET /orgs/\{orgname\}</code>
+
+Returns the public profile of a single organization by its username.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="orgname" type="string" required>
+  The username of the organization.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/orgs/my-org \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with the organization object.
+
+```json
+{
+  "id": 10,
+  "username": "my-org",
+  "full_name": "My Organization",
+  "avatar_url": "https://gogs.example.com/avatars/10",
+  "description": "Open-source projects by the team.",
+  "website": "https://example.com",
+  "location": "San Francisco, CA"
+}
+```
+
+---
+
+## List your organizations
+
+<code>GET /user/orgs</code>
+
+Returns all organizations that the currently authenticated user belongs to.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/orgs \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of organization objects.
+
+```json
+[
+  {
+    "id": 10,
+    "username": "my-org",
+    "full_name": "My Organization",
+    "avatar_url": "https://gogs.example.com/avatars/10",
+    "description": "Open-source projects by the team.",
+    "website": "https://example.com",
+    "location": "San Francisco, CA"
+  }
+]
+```
+
+---
+
+## List user organizations
+
+<code>GET /users/\{username\}/orgs</code>
+
+Returns all organizations that the specified user belongs to. The result is limited to organizations visible to the authenticated user.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user whose organizations you want to list.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/jsmith/orgs \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of organization objects.
+
+```json
+[
+  {
+    "id": 10,
+    "username": "my-org",
+    "full_name": "My Organization",
+    "avatar_url": "https://gogs.example.com/avatars/10",
+    "description": "Open-source projects by the team.",
+    "website": "https://example.com",
+    "location": "San Francisco, CA"
+  }
+]
+```
+
+---
+
+## Edit an organization
+
+<code>PATCH /orgs/\{orgname\}</code>
+
+Updates one or more profile fields for an organization. You must be an owner of the organization to use this endpoint.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="orgname" type="string" required>
+  The username of the organization to update.
+</ParamField>
+
+### Request body
+
+<ParamField body="full_name" type="string">
+  The full display name of the organization.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A short description of the organization.
+</ParamField>
+
+<ParamField body="website" type="string">
+  The organization's website URL.
+</ParamField>
+
+<ParamField body="location" type="string">
+  The organization's physical location.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/orgs/my-org \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "description": "Building open-source tools for developers.",
+    "website": "https://myorg.example.com"
+  }'
+```
+
+### Response
+
+Returns `200 OK` with the updated organization object.
+
+```json
+{
+  "id": 10,
+  "username": "my-org",
+  "full_name": "My Organization",
+  "avatar_url": "https://gogs.example.com/avatars/10",
+  "description": "Building open-source tools for developers.",
+  "website": "https://myorg.example.com",
+  "location": "San Francisco, CA"
+}
+```
+
+---
+
+## Create an organization for a user (admin)
+
+<code>POST /admin/users/\{username\}/orgs</code>
+
+Creates a new organization on behalf of a specific user. The specified user becomes the organization's owner.
+
+<Note>
+  This endpoint requires an **admin** access token. Regular user tokens will receive a `403 Forbidden` response.
+</Note>
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user who will own the new organization.
+</ParamField>
+
+### Request body
+
+<ParamField body="username" type="string" required>
+  The unique username (login name) of the new organization.
+</ParamField>
+
+<ParamField body="full_name" type="string">
+  The full display name of the organization.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A short description of the organization.
+</ParamField>
+
+<ParamField body="website" type="string">
+  The organization's website URL.
+</ParamField>
+
+<ParamField body="location" type="string">
+  The organization's physical location.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/admin/users/jsmith/orgs \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "username": "jsmith-org",
+    "full_name": "John'\''s Organization",
+    "description": "Projects maintained by jsmith.",
+    "website": "https://jsmith.example.com",
+    "location": "New York, NY"
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the newly created organization object.
+
+```json
+{
+  "id": 11,
+  "username": "jsmith-org",
+  "full_name": "John's Organization",
+  "avatar_url": "https://gogs.example.com/avatars/11",
+  "description": "Projects maintained by jsmith.",
+  "website": "https://jsmith.example.com",
+  "location": "New York, NY"
+}
+```

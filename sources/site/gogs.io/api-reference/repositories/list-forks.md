@@ -1,0 +1,319 @@
+# Source: https://gogs.io/api-reference/repositories/list-forks
+
+List forks
+
+cURL
+
+```
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/forks \
+  --header 'Authorization: <api-key>'
+```
+
+200
+
+```
+[
+  {
+    "id": 123,
+    "owner": {
+      "id": 123,
+      "username": "<string>",
+      "login": "<string>",
+      "full_name": "<string>",
+      "email": "jsmith@example.com",
+      "avatar_url": "<string>"
+    },
+    "name": "<string>",
+    "full_name": "<string>",
+    "description": "<string>",
+    "private": true,
+    "fork": true,
+    "parent": "<unknown>",
+    "empty": true,
+    "mirror": true,
+    "size": 123,
+    "html_url": "<string>",
+    "ssh_url": "<string>",
+    "clone_url": "<string>",
+    "website": "<string>",
+    "stars_count": 123,
+    "forks_count": 123,
+    "watchers_count": 123,
+    "open_issues_count": 123,
+    "default_branch": "<string>",
+    "created_at": "2023-11-07T05:31:56Z",
+    "updated_at": "2023-11-07T05:31:56Z",
+    "permissions": {
+      "admin": true,
+      "push": true,
+      "pull": true
+    }
+  }
+]
+```
+
+GET
+
+/
+
+repos
+
+/
+
+{owner}
+
+/
+
+{repo}
+
+/
+
+forks
+
+List forks
+
+cURL
+
+```
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/forks \
+  --header 'Authorization: <api-key>'
+```
+
+200
+
+```
+[
+  {
+    "id": 123,
+    "owner": {
+      "id": 123,
+      "username": "<string>",
+      "login": "<string>",
+      "full_name": "<string>",
+      "email": "jsmith@example.com",
+      "avatar_url": "<string>"
+    },
+    "name": "<string>",
+    "full_name": "<string>",
+    "description": "<string>",
+    "private": true,
+    "fork": true,
+    "parent": "<unknown>",
+    "empty": true,
+    "mirror": true,
+    "size": 123,
+    "html_url": "<string>",
+    "ssh_url": "<string>",
+    "clone_url": "<string>",
+    "website": "<string>",
+    "stars_count": 123,
+    "forks_count": 123,
+    "watchers_count": 123,
+    "open_issues_count": 123,
+    "default_branch": "<string>",
+    "created_at": "2023-11-07T05:31:56Z",
+    "updated_at": "2023-11-07T05:31:56Z",
+    "permissions": {
+      "admin": true,
+      "push": true,
+      "pull": true
+    }
+  }
+]
+```
+
+#### Authorizations
+
+[​](https://gogs.io/api-reference/repositories/list-forks#authorization-authorization)
+
+Authorization
+
+string
+
+header
+
+required
+
+Personal access token. Use format: token {YOUR\_ACCESS\_TOKEN}
+
+#### Path Parameters
+
+[​](https://gogs.io/api-reference/repositories/list-forks#parameter-owner)
+
+owner
+
+string
+
+required
+
+Owner of the repository
+
+[​](https://gogs.io/api-reference/repositories/list-forks#parameter-repo)
+
+repo
+
+string
+
+required
+
+Name of the repository
+
+#### Response
+
+200
+
+application/json
+
+Success
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-id)
+
+id
+
+integer
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-owner)
+
+owner
+
+object
+
+Show child attributes
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-name)
+
+name
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-full-name)
+
+full\_name
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-description)
+
+description
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-private)
+
+private
+
+boolean
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-fork)
+
+fork
+
+boolean
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-parent)
+
+parent
+
+object
+
+Present when fork is true
+
+Show child attributes
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-empty)
+
+empty
+
+boolean
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-mirror)
+
+mirror
+
+boolean
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-size)
+
+size
+
+integer
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-html-url)
+
+html\_url
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-ssh-url)
+
+ssh\_url
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-clone-url)
+
+clone\_url
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-website)
+
+website
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-stars-count)
+
+stars\_count
+
+integer
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-forks-count)
+
+forks\_count
+
+integer
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-watchers-count)
+
+watchers\_count
+
+integer
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-open-issues-count)
+
+open\_issues\_count
+
+integer
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-default-branch)
+
+default\_branch
+
+string
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-created-at)
+
+created\_at
+
+string<date-time>
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-updated-at)
+
+updated\_at
+
+string<date-time>
+
+[​](https://gogs.io/api-reference/repositories/list-forks#response-items-permissions)
+
+permissions
+
+object
+
+Show child attributes
+
+[Create or update a file](https://gogs.io/api-reference/repositories/create-or-update-a-file) [List tags](https://gogs.io/api-reference/repositories/list-tags)
+
+Ctrl+I

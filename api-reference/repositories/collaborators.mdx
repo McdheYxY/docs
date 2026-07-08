@@ -1,0 +1,430 @@
+---
+title: "REST API Endpoints for Collaborators and Deploy Keys"
+sidebarTitle: "Collaborators"
+description: "Manage repository collaborators and deploy keys. Add, remove, and check collaborators; create, list, and delete deploy keys."
+---
+
+
+All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+
+## Authentication
+
+Every endpoint on this page requires a personal access token passed as an HTTP header:
+
+```
+Authorization: token {YOUR_ACCESS_TOKEN}
+```
+
+---
+
+## Collaborators
+
+Collaborators are users who have been granted direct access to a repository. You can assign `read`, `write`, or `admin` permissions per collaborator.
+
+---
+
+### List collaborators
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/collaborators</span>
+</div>
+
+Returns all collaborators of the specified repository along with their permissions.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/collaborators \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of user objects, each including a `permissions` field.
+
+  <Expandable title="Collaborator object fields">
+    <ResponseField name="id" type="integer">User ID.</ResponseField>
+    <ResponseField name="username" type="string">Username.</ResponseField>
+    <ResponseField name="login" type="string">Alias of `username` (GitHub API compatibility).</ResponseField>
+    <ResponseField name="full_name" type="string">Display name.</ResponseField>
+    <ResponseField name="email" type="string (email)">Email address.</ResponseField>
+    <ResponseField name="avatar_url" type="string">URL to the user's avatar image.</ResponseField>
+    <ResponseField name="permissions" type="object">
+      The collaborator's repository permissions.
+      <Expandable title="Permission fields">
+        <ResponseField name="admin" type="boolean">Has admin access.</ResponseField>
+        <ResponseField name="push" type="boolean">Can push (write access).</ResponseField>
+        <ResponseField name="pull" type="boolean">Can pull (read access).</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+[
+  {
+    "id": 5,
+    "username": "alice",
+    "login": "alice",
+    "full_name": "Alice Johnson",
+    "email": "alice@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/5",
+    "permissions": { "admin": false, "push": true, "pull": true }
+  }
+]
+```
+
+---
+
+### Add a collaborator
+
+<div className="api-method">
+  <span className="method put">PUT</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/collaborators/\{collaborator\}</span>
+</div>
+
+Adds a user as a collaborator on the repository or updates their existing permission level.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="collaborator" type="string" required>
+  Username of the collaborator to add.
+</ParamField>
+
+#### Request body
+
+<ParamField body="permission" type="enum" default="write">
+  Permission level to grant. One of `read`, `write`, or `admin`.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request PUT \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/collaborators/alice \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{"permission": "write"}'
+```
+
+#### Response
+
+<ResponseField name="204 No Content">
+  The collaborator was successfully added. No response body is returned.
+</ResponseField>
+
+---
+
+### Remove a collaborator
+
+<div className="api-method">
+  <span className="method delete">DELETE</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/collaborators/\{collaborator\}</span>
+</div>
+
+Removes a user's collaborator access from the repository.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="collaborator" type="string" required>
+  Username of the collaborator to remove.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/collaborators/alice \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+<ResponseField name="204 No Content">
+  The collaborator was successfully removed. No response body is returned.
+</ResponseField>
+
+---
+
+### Check if user is a collaborator
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/collaborators/\{collaborator\}</span>
+</div>
+
+Checks whether a specific user is a collaborator on the repository. Returns `204` if they are, or `404` if they are not.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Owner of the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Name of the repository.
+</ParamField>
+
+<ParamField path="collaborator" type="string" required>
+  Username to check.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/collaborators/alice \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+<ResponseField name="204 No Content">
+  The user **is** a collaborator. No response body is returned.
+</ResponseField>
+
+<ResponseField name="404 Not Found">
+  The user is **not** a collaborator.
+</ResponseField>
+
+---
+
+## Deploy keys
+
+Deploy keys are read-only (or read-write) SSH keys that grant access to a single repository. They are commonly used in CI/CD pipelines and automated deployment scripts.
+
+---
+
+### List deploy keys
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/keys</span>
+</div>
+
+Returns all deploy keys configured for the repository.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/keys \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of deploy key objects.
+
+  <Expandable title="Deploy key object fields">
+    <ResponseField name="id" type="integer">Unique key ID.</ResponseField>
+    <ResponseField name="key" type="string">The public key content.</ResponseField>
+    <ResponseField name="url" type="string">API URL for this key.</ResponseField>
+    <ResponseField name="title" type="string">Display name for the key.</ResponseField>
+    <ResponseField name="created_at" type="string (date-time)">When the key was added.</ResponseField>
+    <ResponseField name="read_only" type="boolean">Whether the key only has read access.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+[
+  {
+    "id": 12,
+    "key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB... deploy@ci",
+    "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/keys/12",
+    "title": "CI Deploy Key",
+    "created_at": "2024-01-10T09:00:00Z",
+    "read_only": true
+  }
+]
+```
+
+---
+
+### Get a deploy key
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/keys/\{id\}</span>
+</div>
+
+Returns details for a single deploy key.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  Deploy key ID.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/keys/12 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+<ResponseField name="200 OK" type="object">
+  A single deploy key object. Fields are identical to those in [List deploy keys](#list-deploy-keys).
+</ResponseField>
+
+```json
+{
+  "id": 12,
+  "key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB... deploy@ci",
+  "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/keys/12",
+  "title": "CI Deploy Key",
+  "created_at": "2024-01-10T09:00:00Z",
+  "read_only": true
+}
+```
+
+---
+
+### Add a deploy key
+
+<div className="api-method">
+  <span className="method post">POST</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/keys</span>
+</div>
+
+Adds a new deploy key to the repository. Each key must be unique across the entire Gogs instance.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+#### Request body
+
+<ParamField body="title" type="string" required>
+  A human-readable label for the key (e.g. `"CI Deploy Key"`).
+</ParamField>
+
+<ParamField body="key" type="string" required>
+  The public SSH key content (e.g. the contents of `~/.ssh/id_rsa.pub`).
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/keys \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "title": "CI Deploy Key",
+    "key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB... deploy@ci"
+  }'
+```
+
+#### Response
+
+<ResponseField name="201 Created" type="object">
+  Returns the newly created deploy key object.
+</ResponseField>
+
+```json
+{
+  "id": 13,
+  "key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB... deploy@ci",
+  "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/keys/13",
+  "title": "CI Deploy Key",
+  "created_at": "2024-05-01T08:00:00Z",
+  "read_only": true
+}
+```
+
+---
+
+### Remove a deploy key
+
+<div className="api-method">
+  <span className="method delete">DELETE</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/keys/\{id\}</span>
+</div>
+
+Permanently removes a deploy key from the repository. Any automated system using this key will immediately lose access.
+
+#### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  Deploy key ID.
+</ParamField>
+
+#### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/keys/13 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+#### Response
+
+<ResponseField name="204 No Content">
+  The deploy key was successfully removed. No response body is returned.
+</ResponseField>

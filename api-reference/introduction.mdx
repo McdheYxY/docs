@@ -1,0 +1,102 @@
+---
+title: "Gogs REST API v1 Overview"
+sidebarTitle: "Overview"
+description: "The Gogs REST API follows GitHub API v3 conventions. All endpoints are under /api/v1 and return JSON. Authenticate with access tokens."
+---
+
+The Gogs API provides a RESTful interface for interacting with your Gogs instance programmatically. It follows a format similar to the [GitHub REST API v3](https://developer.github.com/v3/).
+
+The API is bundled with every Gogs installation — no additional setup is required.
+
+<Note>
+  The API is still in its early stages. Content and endpoints are subject to change.
+</Note>
+
+## Current Version
+
+All Gogs APIs are under **v1** using the request path prefix `/api/v1`. For example:
+
+```
+https://gogs.example.com/api/v1
+```
+
+## Schema
+
+All data is sent and received as **JSON** unless specified otherwise.
+
+```
+HTTP/2 200
+Content-Type: application/json; charset=UTF-8
+```
+
+All timestamps are returned in **RFC 3339** format:
+
+```
+YYYY-MM-DDTHH:MM:SSZ
+2006-01-02T15:04:05Z07:00
+```
+
+## Authentication
+
+There are two ways to authenticate through the Gogs API. Requests that require authentication will return `404 Not Found` instead of `403 Forbidden` in some places — this is to prevent the accidental leakage of private resources to unauthorized users.
+
+### Basic Authentication
+
+Use Basic auth only to generate personal access tokens. Supply your username (you will be prompted for your password):
+
+<Warning>
+  Basic authentication should only be used to generate access tokens. Do not use it for regular API requests.
+</Warning>
+
+### Access Tokens
+
+Personal access tokens must be sent via the `Authorization` request header using the format `token {YOUR_ACCESS_TOKEN}`.
+
+<CodeGroup>
+
+```bash Basic Auth (token generation only)
+curl -u "alice" https://gogs.example.com/api/v1/users/alice/tokens
+```
+
+```bash Access Token
+curl -H "Authorization: token {YOUR_ACCESS_TOKEN}" \
+  https://gogs.example.com/api/v1/user/repos
+```
+
+</CodeGroup>
+
+## Pagination
+
+API responses that return multiple items are paginated. Specify a page with the `?page` query parameter:
+
+```bash
+curl https://gogs.example.com/api/v1/repos/alice/hello/issues?page=1
+```
+
+Page numbering is **1-based**. Omitting `?page` returns the first page.
+
+### Link Header
+
+Pagination info is included in the [Link header](http://tools.ietf.org/html/rfc5988) of each response. Use these values to navigate between pages programmatically rather than constructing URLs manually.
+
+```
+Link: <https://gogs.example.com/api/v1/repos/alice/hello/issues?page=3>; rel="next",
+  <https://gogs.example.com/api/v1/repos/alice/hello/issues?page=50>; rel="last"
+```
+
+The possible `rel` values are:
+
+| Name | Description |
+|------|-------------|
+| `next` | The link relation for the immediate next page of results. |
+| `last` | The link relation for the last page of results. |
+| `first` | The link relation for the first page of results. |
+| `prev` | The link relation for the immediate previous page of results. |
+
+## SDKs
+
+The following best-effort-maintained SDKs are available:
+
+| Language | Repository |
+|----------|------------|
+| Go | [gogs/go-gogs-client](https://github.com/gogs/go-gogs-client) |

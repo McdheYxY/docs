@@ -1,0 +1,61 @@
+---
+title: "Gogs: A Painless Self-Hosted Git Service"
+sidebarTitle: "Introduction"
+description: "Learn what Gogs is, who it's for, and how its lightweight, cross-platform design makes self-hosting a Git service simple."
+---
+
+Gogs is an open-source, self-hosted Git service built to be as simple to deploy as it is to use. Distributed as a single statically-linked binary — no runtime, no package manager, no dependency chain — you can stand up a fully-featured Git platform on any machine that Go supports: Linux, macOS, Windows, and ARM. It has been MIT-licensed since 2014, which means you own your data, your infrastructure, and your workflow.
+
+## Core Values
+
+<CardGroup cols={2}>
+  <Card title="Simple to Install" icon="bolt">
+    Run the binary directly or spin up a Docker container. There is no installer wizard, no JVM, no framework to configure before you get started.
+  </Card>
+  <Card title="Cross-Platform" icon="globe">
+    Gogs runs on every platform the Go toolchain supports — Linux, macOS, Windows, and ARM-based systems including Raspberry Pi.
+  </Card>
+  <Card title="Lightweight" icon="feather">
+    Unrealistically low resource consumption. Only have 64 MiB of RAM and a quarter of a vCPU? No problem — Gogs runs comfortably in that envelope.
+  </Card>
+  <Card title="Open Source" icon="code-branch">
+    MIT-licensed since 2014. All source code is publicly available. No proprietary tiers, no feature gates.
+  </Card>
+</CardGroup>
+
+## What You Get
+
+A Gogs instance gives you a complete, self-contained Git hosting platform out of the box:
+
+<CardGroup cols={2}>
+  <Card title="Web UI" icon="browser">
+    Browse repositories, review diffs, manage branches, and administer users through a clean web interface — no additional tools required.
+  </Card>
+  <Card title="Issue Tracker" icon="circle-dot">
+    Track bugs and feature requests with a built-in issue tracker. Attach labels, milestones, and assignees to keep work organized.
+  </Card>
+  <Card title="REST API" icon="code">
+    Automate repository management, user provisioning, and webhook configuration through the versioned [REST API](/api-reference/introduction).
+  </Card>
+  <Card title="Webhooks" icon="webhook">
+    Trigger external CI/CD pipelines or custom scripts on push, tag, and issue events with configurable outbound webhooks.
+  </Card>
+  <Card title="Organizations & Teams" icon="building">
+    Group users into organizations, then define fine-grained repository access with teams — read, write, or admin.
+  </Card>
+  <Card title="SSH & HTTP/HTTPS Access" icon="lock">
+    Clone and push over SSH or HTTP/HTTPS. Use the built-in SSH server or your system's OpenSSH daemon — whichever fits your infrastructure.
+  </Card>
+</CardGroup>
+
+## How These Docs Are Organized
+
+Use the navigation on the left to move through the documentation. Here is a quick map:
+
+| Section | What it covers |
+|---|---|
+| [Installation](/getting-started/installation) | Install Gogs from a binary, Docker image, or package manager; set up the database; run your first server. |
+| [Configuration](/fine-tuning/configuration-primer) | Understand the layered `app.ini` system and tune every aspect of your instance. |
+| [API Reference](/api-reference/introduction) | Full reference for the RESTful v1 API — endpoints, authentication, and examples. |
+
+Start with [Installation](/getting-started/installation) if this is your first time running Gogs.

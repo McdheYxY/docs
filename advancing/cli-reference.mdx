@@ -1,0 +1,99 @@
+---
+title: "Gogs CLI Reference"
+sidebarTitle: "CLI Reference"
+description: "Complete reference for the gogs command-line interface: starting the server, managing users, running backups, and performing admin tasks."
+---
+
+The `gogs` binary ships with several commands beyond `gogs web` that let you manage your instance directly from the command line. Run `gogs --help` at any time to see the full list of available commands, and `gogs <command> --help` for details on a specific command.
+
+Every command accepts a `--config` (`-c`) flag to specify a custom configuration file path. The default is `custom/conf/app.ini`.
+
+## Starting the server
+
+Use the `web` command to start the HTTP server that powers the web UI, the REST API, and Git HTTP operations:
+
+```bash
+gogs web
+```
+
+Use the `--port` (`-p`) flag to override the default listening port:
+
+```bash
+gogs web --port 3001
+```
+
+## Administration
+
+Use the `admin` command to perform maintenance tasks without going through the web interface:
+
+```bash
+gogs admin <subcommand>
+```
+
+Available subcommands:
+
+| Subcommand | Description |
+|---|---|
+| `create-user` | Create a new user account (with optional `--admin` flag). |
+| `delete-inactive-users` | Remove user accounts that were never activated. |
+| `delete-repository-archives` | Clean up generated repository archive files. |
+| `delete-missing-repositories` | Remove database records for repositories whose Git data is missing on disk. |
+| `collect-garbage` | Run `git gc` across all repositories. |
+| `rewrite-authorized-keys` | Regenerate the SSH `authorized_keys` file from the database. |
+| `resync-hooks` | Re-write Git server-side hooks for all repositories. |
+| `reinit-missing-repositories` | Re-initialize bare Git repositories that are missing on disk. |
+
+<Warning>
+  `rewrite-authorized-keys` replaces the **entire** `authorized_keys` file with entries generated from the database. Any SSH keys in that file that were not added through Gogs will be permanently lost.
+</Warning>
+
+### Creating a user from the command line
+
+Use `create-user` to add an account without going through the web UI — for example, to set up your first administrator:
+
+```bash
+gogs admin create-user \
+  --name myusername \
+  --password mysecurepassword \
+  --email user@example.com \
+  --admin \
+  --config /path/to/custom/conf/app.ini
+```
+
+## Backup and restore
+
+Use the `backup` command to dump the database, repositories, and related files into a single zip archive:
+
+```bash
+gogs backup
+```
+
+Use the `restore` command to import everything back from an archive — useful for migrating Gogs to another server or switching database engines:
+
+```bash
+gogs restore --from <archive>
+```
+
+Both commands support the following flags to narrow the scope:
+
+| Flag | Description |
+|---|---|
+| `--database-only` | Back up or restore only the database. |
+| `--exclude-repos` | Skip repository data. |
+
+The `backup` command additionally supports:
+
+| Flag | Description |
+|---|---|
+| `--exclude-mirror-repos` | Exclude mirrored repositories from the archive. |
+| `--target` | Set the directory where the archive file is saved. |
+
+## Importing locale data
+
+Use the `import locale` subcommand to merge locale files from one directory into another:
+
+```bash
+gogs import locale --source <dir> --target <dir>
+```
+
+This is useful for bringing portable locale data from another Gogs installation into your local instance.

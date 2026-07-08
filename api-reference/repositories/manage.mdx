@@ -1,0 +1,674 @@
+---
+title: "REST API Endpoints for Repository Management"
+sidebarTitle: "Manage Repos"
+description: "Create, get, delete, list, search, migrate, and fork repositories using the Gogs REST API. Covers GET, POST, DELETE /repos endpoints."
+---
+
+
+All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+
+## Authentication
+
+Every endpoint on this page requires a personal access token passed as an HTTP header:
+
+```
+Authorization: token {YOUR_ACCESS_TOKEN}
+```
+
+---
+
+## Create a repository
+
+<div className="api-method">
+  <span className="method post">POST</span>
+  <span className="path">/user/repos</span>
+</div>
+
+Creates a new repository owned by the currently authenticated user.
+
+### Request body
+
+<ParamField body="name" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A short description of the repository.
+</ParamField>
+
+<ParamField body="private" type="boolean" default="false">
+  Whether the repository is private.
+</ParamField>
+
+<ParamField body="auto_init" type="boolean" default="false">
+  Initialize the repository with an empty commit.
+</ParamField>
+
+<ParamField body="gitignores" type="string">
+  Desired `.gitignore` templates, comma-separated (e.g. `"Go,Python"`).
+</ParamField>
+
+<ParamField body="license" type="string">
+  Desired license template (e.g. `"MIT License"`).
+</ParamField>
+
+<ParamField body="readme" type="string" default="Default">
+  Desired README template name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/user/repos \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "my-new-repo",
+    "description": "A sample repository",
+    "private": false,
+    "auto_init": true,
+    "license": "MIT License",
+    "readme": "Default"
+  }'
+```
+
+### Response
+
+<ResponseField name="201 Created" type="object">
+  Returns the newly created repository object.
+
+  <Expandable title="Response fields">
+    <ResponseField name="id" type="integer">Unique repository ID.</ResponseField>
+    <ResponseField name="owner" type="object">The user who owns the repository.</ResponseField>
+    <ResponseField name="name" type="string">Repository name.</ResponseField>
+    <ResponseField name="full_name" type="string">Full name including owner (`owner/repo`).</ResponseField>
+    <ResponseField name="description" type="string">Repository description.</ResponseField>
+    <ResponseField name="private" type="boolean">Whether the repository is private.</ResponseField>
+    <ResponseField name="fork" type="boolean">Whether the repository is a fork.</ResponseField>
+    <ResponseField name="parent" type="object">The parent repository when `fork` is `true`.</ResponseField>
+    <ResponseField name="empty" type="boolean">Whether the repository has no commits.</ResponseField>
+    <ResponseField name="mirror" type="boolean">Whether the repository is a mirror.</ResponseField>
+    <ResponseField name="size" type="integer">Disk size in KB.</ResponseField>
+    <ResponseField name="html_url" type="string">Web URL of the repository.</ResponseField>
+    <ResponseField name="ssh_url" type="string">SSH clone URL.</ResponseField>
+    <ResponseField name="clone_url" type="string">HTTPS clone URL.</ResponseField>
+    <ResponseField name="website" type="string">Project website URL.</ResponseField>
+    <ResponseField name="stars_count" type="integer">Number of stars.</ResponseField>
+    <ResponseField name="forks_count" type="integer">Number of forks.</ResponseField>
+    <ResponseField name="watchers_count" type="integer">Number of watchers.</ResponseField>
+    <ResponseField name="open_issues_count" type="integer">Number of open issues.</ResponseField>
+    <ResponseField name="default_branch" type="string">Default branch name.</ResponseField>
+    <ResponseField name="created_at" type="string (date-time)">Creation timestamp.</ResponseField>
+    <ResponseField name="updated_at" type="string (date-time)">Last update timestamp.</ResponseField>
+    <ResponseField name="permissions" type="object">Caller's permissions: `admin`, `push`, `pull`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "id": 42,
+  "owner": {
+    "id": 1,
+    "username": "jsmith",
+    "login": "jsmith",
+    "full_name": "Jane Smith",
+    "email": "jsmith@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/1"
+  },
+  "name": "my-new-repo",
+  "full_name": "jsmith/my-new-repo",
+  "description": "A sample repository",
+  "private": false,
+  "fork": false,
+  "empty": false,
+  "mirror": false,
+  "size": 4,
+  "html_url": "https://gogs.example.com/jsmith/my-new-repo",
+  "ssh_url": "git@gogs.example.com:jsmith/my-new-repo.git",
+  "clone_url": "https://gogs.example.com/jsmith/my-new-repo.git",
+  "default_branch": "main",
+  "created_at": "2024-01-15T10:00:00Z",
+  "updated_at": "2024-01-15T10:00:00Z",
+  "permissions": { "admin": true, "push": true, "pull": true }
+}
+```
+
+---
+
+## Get a repository
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}</span>
+</div>
+
+Retrieves metadata for a single repository.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner (username or organization name).
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  Returns the repository object. Fields are identical to the [Create a repository](#create-a-repository) response schema above.
+</ResponseField>
+
+```json
+{
+  "id": 42,
+  "owner": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+  "name": "my-repo",
+  "full_name": "jsmith/my-repo",
+  "description": "My project",
+  "private": false,
+  "fork": false,
+  "empty": false,
+  "mirror": false,
+  "size": 128,
+  "html_url": "https://gogs.example.com/jsmith/my-repo",
+  "ssh_url": "git@gogs.example.com:jsmith/my-repo.git",
+  "clone_url": "https://gogs.example.com/jsmith/my-repo.git",
+  "default_branch": "main",
+  "created_at": "2023-06-01T09:00:00Z",
+  "updated_at": "2024-01-10T14:30:00Z",
+  "permissions": { "admin": true, "push": true, "pull": true }
+}
+```
+
+---
+
+## Delete a repository
+
+<div className="api-method">
+  <span className="method delete">DELETE</span>
+  <span className="path">/repos/\{owner\}/\{repo\}</span>
+</div>
+
+Permanently deletes a repository. **This action cannot be undone.**
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="204 No Content">
+  The repository was successfully deleted. No response body is returned.
+</ResponseField>
+
+---
+
+## List your repositories
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/user/repos</span>
+</div>
+
+Returns all repositories accessible to the currently authenticated user, including those owned by the user and those they are a collaborator on.
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/repos \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of repository objects. Each item has the same fields as the [Create a repository](#create-a-repository) response.
+</ResponseField>
+
+```json
+[
+  {
+    "id": 42,
+    "owner": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+    "name": "my-repo",
+    "full_name": "jsmith/my-repo",
+    "private": false,
+    "fork": false,
+    "default_branch": "main",
+    "created_at": "2023-06-01T09:00:00Z",
+    "updated_at": "2024-01-10T14:30:00Z"
+  }
+]
+```
+
+---
+
+## List user repositories
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/users/\{username\}/repos</span>
+</div>
+
+Returns all public repositories (and private ones you have access to) for the specified user.
+
+### Path parameters
+
+<ParamField path="username" type="string" required>
+  The username whose repositories you want to list.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/jsmith/repos \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of repository objects.
+</ResponseField>
+
+```json
+[
+  {
+    "id": 42,
+    "owner": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+    "name": "my-repo",
+    "full_name": "jsmith/my-repo",
+    "private": false,
+    "default_branch": "main"
+  }
+]
+```
+
+---
+
+## List organization repositories
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/orgs/\{orgname\}/repos</span>
+</div>
+
+Returns all repositories belonging to the specified organization.
+
+### Path parameters
+
+<ParamField path="orgname" type="string" required>
+  Organization name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/orgs/my-org/repos \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of repository objects.
+</ResponseField>
+
+```json
+[
+  {
+    "id": 55,
+    "owner": { "id": 10, "username": "my-org", "login": "my-org", "full_name": "My Organization", "email": "", "avatar_url": "https://gogs.example.com/avatars/10" },
+    "name": "backend-service",
+    "full_name": "my-org/backend-service",
+    "private": true,
+    "default_branch": "main"
+  }
+]
+```
+
+---
+
+## Create a repository in an organization
+
+<div className="api-method">
+  <span className="method post">POST</span>
+  <span className="path">/orgs/\{orgname\}/repos</span>
+</div>
+
+Creates a new repository under an organization. You must have owner or admin permissions for the organization.
+
+<Callout type="info">
+  The underlying API path uses `/org/{org}/repos`. Make sure you have organization owner or admin rights before calling this endpoint.
+</Callout>
+
+### Path parameters
+
+<ParamField path="orgname" type="string" required>
+  Organization name.
+</ParamField>
+
+### Request body
+
+<ParamField body="name" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A short description of the repository.
+</ParamField>
+
+<ParamField body="private" type="boolean" default="false">
+  Whether the repository is private.
+</ParamField>
+
+<ParamField body="auto_init" type="boolean" default="false">
+  Initialize the repository with an empty commit.
+</ParamField>
+
+<ParamField body="gitignores" type="string">
+  Desired `.gitignore` templates, comma-separated.
+</ParamField>
+
+<ParamField body="license" type="string">
+  Desired license template.
+</ParamField>
+
+<ParamField body="readme" type="string" default="Default">
+  Desired README template name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/org/my-org/repos \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "new-service",
+    "description": "Our new microservice",
+    "private": true,
+    "auto_init": true
+  }'
+```
+
+### Response
+
+<ResponseField name="201 Created" type="object">
+  Returns the newly created repository object. Fields are identical to the [Create a repository](#create-a-repository) response schema.
+</ResponseField>
+
+```json
+{
+  "id": 99,
+  "owner": { "id": 10, "username": "my-org", "login": "my-org", "full_name": "My Organization", "email": "", "avatar_url": "https://gogs.example.com/avatars/10" },
+  "name": "new-service",
+  "full_name": "my-org/new-service",
+  "private": true,
+  "default_branch": "main",
+  "created_at": "2024-02-01T08:00:00Z",
+  "updated_at": "2024-02-01T08:00:00Z"
+}
+```
+
+---
+
+## Search repositories
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/search</span>
+</div>
+
+Searches for repositories matching a keyword. Results include public repositories and private repositories you have access to.
+
+### Query parameters
+
+<ParamField query="q" type="string" required>
+  Search keyword.
+</ParamField>
+
+<ParamField query="uid" type="integer">
+  Filter results to repositories owned by this user ID.
+</ParamField>
+
+<ParamField query="limit" type="integer" default="10">
+  Maximum number of results to return per page.
+</ParamField>
+
+<ParamField query="page" type="integer" default="1">
+  Page number for paginated results.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url 'https://gogs.example.com/api/v1/repos/search?q=my-project&limit=5&page=1' \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  <Expandable title="Response fields">
+    <ResponseField name="data" type="array">
+      Array of matching repository objects.
+    </ResponseField>
+    <ResponseField name="ok" type="boolean">
+      `true` if the request was successful.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "data": [
+    {
+      "id": 42,
+      "owner": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+      "name": "my-project",
+      "full_name": "jsmith/my-project",
+      "private": false,
+      "default_branch": "main"
+    }
+  ],
+  "ok": true
+}
+```
+
+---
+
+## Migrate a repository
+
+<div className="api-method">
+  <span className="method post">POST</span>
+  <span className="path">/repos/migrate</span>
+</div>
+
+Clones an existing repository from a remote URL into your Gogs instance. Optionally set it up as a mirror that stays in sync with the source.
+
+### Request body
+
+<ParamField body="clone_addr" type="string" required>
+  The URL of the remote repository to clone.
+</ParamField>
+
+<ParamField body="uid" type="integer" required>
+  User ID of the owner of the new repository. Use your own ID or an organization's ID.
+</ParamField>
+
+<ParamField body="repo_name" type="string" required>
+  Name to give the migrated repository.
+</ParamField>
+
+<ParamField body="auth_username" type="string">
+  Username for authenticating with the remote repository (if private).
+</ParamField>
+
+<ParamField body="auth_password" type="string">
+  Password or personal access token for authenticating with the remote repository.
+</ParamField>
+
+<ParamField body="mirror" type="boolean" default="false">
+  Whether to set the repository as a mirror that periodically syncs from the source.
+</ParamField>
+
+<ParamField body="private" type="boolean" default="false">
+  Whether the migrated repository should be private.
+</ParamField>
+
+<ParamField body="description" type="string">
+  A description for the migrated repository.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/migrate \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "clone_addr": "https://github.com/someuser/some-repo",
+    "uid": 1,
+    "repo_name": "some-repo-mirror",
+    "mirror": true,
+    "private": false,
+    "description": "Mirror of github.com/someuser/some-repo"
+  }'
+```
+
+### Response
+
+<ResponseField name="201 Created" type="object">
+  Returns the migrated repository object. Fields are identical to the [Create a repository](#create-a-repository) response schema, with `mirror: true` when migrated as a mirror.
+</ResponseField>
+
+```json
+{
+  "id": 77,
+  "owner": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+  "name": "some-repo-mirror",
+  "full_name": "jsmith/some-repo-mirror",
+  "mirror": true,
+  "private": false,
+  "default_branch": "main",
+  "created_at": "2024-03-10T12:00:00Z",
+  "updated_at": "2024-03-10T12:00:00Z"
+}
+```
+
+---
+
+## Trigger mirror sync
+
+<div className="api-method">
+  <span className="method post">POST</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/mirror-sync</span>
+</div>
+
+Enqueues an immediate sync for a mirror repository instead of waiting for the next scheduled sync interval.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/jsmith/some-repo-mirror/mirror-sync \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="202 Accepted">
+  The mirror sync has been queued. No response body is returned.
+</ResponseField>
+
+---
+
+## List forks
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/forks</span>
+</div>
+
+Returns a list of all forks of the specified repository.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Owner of the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Name of the repository.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/forks \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of repository objects representing each fork. Each item has the same schema as the [Create a repository](#create-a-repository) response, with `fork: true` and `parent` populated.
+</ResponseField>
+
+```json
+[
+  {
+    "id": 101,
+    "owner": { "id": 5, "username": "alice", "login": "alice", "full_name": "Alice", "email": "alice@example.com", "avatar_url": "https://gogs.example.com/avatars/5" },
+    "name": "my-repo",
+    "full_name": "alice/my-repo",
+    "fork": true,
+    "parent": { "id": 42, "full_name": "jsmith/my-repo" },
+    "private": false,
+    "default_branch": "main"
+  }
+]
+```

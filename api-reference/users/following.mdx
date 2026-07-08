@@ -1,0 +1,417 @@
+---
+title: "REST API Endpoints for Following Users"
+sidebarTitle: "Following"
+description: "Follow and unfollow users, check follow status, and list followers and following. Uses PUT, DELETE, GET on /user/following endpoints."
+---
+
+These endpoints allow you to follow and unfollow other users, inspect the social graph of any account, and check follow relationships programmatically.
+
+---
+
+## List who you are following
+
+<code>GET /user/following</code>
+
+Returns a list of all users that you are currently following.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/following \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+Returns an array of user objects.
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  The user's login name.
+</ResponseField>
+
+<ResponseField name="login" type="string">
+  Alias of `username` for GitHub API compatibility.
+</ResponseField>
+
+<ResponseField name="full_name" type="string">
+  The user's display name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's primary email address.
+</ResponseField>
+
+<ResponseField name="avatar_url" type="string">
+  URL to the user's avatar image.
+</ResponseField>
+
+```json 200
+[
+  {
+    "id": 123,
+    "username": "<string>",
+    "login": "<string>",
+    "full_name": "<string>",
+    "email": "jsmith@example.com",
+    "avatar_url": "<string>"
+  }
+]
+```
+
+---
+
+## List your followers
+
+<code>GET /user/followers</code>
+
+Returns a list of all users who are currently following you.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/followers \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+Returns an array of user objects.
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  The user's login name.
+</ResponseField>
+
+<ResponseField name="login" type="string">
+  Alias of `username` for GitHub API compatibility.
+</ResponseField>
+
+<ResponseField name="full_name" type="string">
+  The user's display name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's primary email address.
+</ResponseField>
+
+<ResponseField name="avatar_url" type="string">
+  URL to the user's avatar image.
+</ResponseField>
+
+```json 200
+[
+  {
+    "id": 123,
+    "username": "<string>",
+    "login": "<string>",
+    "full_name": "<string>",
+    "email": "jsmith@example.com",
+    "avatar_url": "<string>"
+  }
+]
+```
+
+---
+
+## Follow a user
+
+<code>PUT /user/following/\{username\}</code>
+
+Starts following the specified user.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user you want to follow.
+</ParamField>
+
+### Example
+
+```bash
+curl --request PUT \
+  --url https://gogs.example.com/api/v1/user/following/bob \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+```
+204 No Content
+```
+
+You are now following the user. No response body is returned.
+
+---
+
+## Unfollow a user
+
+<code>DELETE /user/following/\{username\}</code>
+
+Stops following the specified user.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user you want to unfollow.
+</ParamField>
+
+### Example
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/user/following/bob \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+```
+204 No Content
+```
+
+You have successfully unfollowed the user. No response body is returned.
+
+---
+
+## Check if you follow a user
+
+<code>GET /user/following/\{username\}</code>
+
+Returns `204 No Content` if you are following the specified user, or `404 Not Found` if you are not.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username to check.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/following/bob \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+```
+204 No Content   — You are following this user.
+404 Not Found    — You are not following this user.
+```
+
+---
+
+## List users followed by a user
+
+<code>GET /users/\{username\}/following</code>
+
+Returns a list of all users that the specified user is following.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username whose following list you want to retrieve.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/alice/following \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+Returns an array of user objects.
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  The user's login name.
+</ResponseField>
+
+<ResponseField name="login" type="string">
+  Alias of `username` for GitHub API compatibility.
+</ResponseField>
+
+<ResponseField name="full_name" type="string">
+  The user's display name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's primary email address.
+</ResponseField>
+
+<ResponseField name="avatar_url" type="string">
+  URL to the user's avatar image.
+</ResponseField>
+
+```json 200
+[
+  {
+    "id": 123,
+    "username": "<string>",
+    "login": "<string>",
+    "full_name": "<string>",
+    "email": "jsmith@example.com",
+    "avatar_url": "<string>"
+  }
+]
+```
+
+---
+
+## List followers of a user
+
+<code>GET /users/\{username\}/followers</code>
+
+Returns a list of all users who are following the specified user.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username whose followers you want to list.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/alice/followers \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+Returns an array of user objects.
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the user.
+</ResponseField>
+
+<ResponseField name="username" type="string">
+  The user's login name.
+</ResponseField>
+
+<ResponseField name="login" type="string">
+  Alias of `username` for GitHub API compatibility.
+</ResponseField>
+
+<ResponseField name="full_name" type="string">
+  The user's display name.
+</ResponseField>
+
+<ResponseField name="email" type="string">
+  The user's primary email address.
+</ResponseField>
+
+<ResponseField name="avatar_url" type="string">
+  URL to the user's avatar image.
+</ResponseField>
+
+```json 200
+[
+  {
+    "id": 123,
+    "username": "<string>",
+    "login": "<string>",
+    "full_name": "<string>",
+    "email": "jsmith@example.com",
+    "avatar_url": "<string>"
+  }
+]
+```
+
+---
+
+## Check if a user follows another
+
+<code>GET /users/\{username\}/following/\{target\}</code>
+
+Returns `204 No Content` if `username` is following `target`, or `404 Not Found` if not.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username of the user whose following status you want to check.
+</ParamField>
+
+<ParamField path="target" type="string" required>
+  The username of the user you want to check is being followed.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/alice/following/bob \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+```
+204 No Content   — alice is following bob.
+404 Not Found    — alice is not following bob.
+```

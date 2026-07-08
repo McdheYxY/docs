@@ -1,0 +1,93 @@
+---
+title: "Frequently Asked Questions about Gogs"
+sidebarTitle: "FAQ"
+description: "Answers to common questions about deploying, administering, and using Gogs, including port conflicts, offline mode, and password recovery."
+---
+
+## Deployment
+
+<AccordionGroup>
+  <Accordion title="What do I do if another service is already using port 3000?">
+    Override the listening port at startup by passing the `-port` flag:
+
+    ```bash
+    gogs web -port 3001
+    ```
+
+    Then update `[server] HTTP_PORT` in `custom/conf/app.ini` to match, so subsequent restarts use the same port automatically.
+  </Accordion>
+
+  <Accordion title="How do I run Gogs in offline mode or on an intranet?">
+    Set `OFFLINE_MODE` to `true` in the `[server]` section of `custom/conf/app.ini`:
+
+    ```ini
+    [server]
+    OFFLINE_MODE = true
+    ```
+
+    This disables all external network calls, including CDN resource loading and Gravatar avatar fetching.
+  </Accordion>
+
+  <Accordion title="How do I serve a custom robots.txt?">
+    Create a file named `robots.txt` in the `custom` directory at the root of your Gogs installation:
+
+    ```
+    custom/robots.txt
+    ```
+
+    Gogs will serve this file automatically at `/robots.txt`.
+  </Accordion>
+</AccordionGroup>
+
+## Administration
+
+<AccordionGroup>
+  <Accordion title="How can I become an administrator?">
+    The first user to register (with `ID = 1`) is automatically granted administrator privileges. No email confirmation is required for this account, even if email confirmation is enabled globally.
+
+    Once logged in, the administrator can promote other users by navigating to **Admin Panel** > **Users** and editing the relevant user accounts.
+  </Accordion>
+
+  <Accordion title="How do I reset a forgotten administrator password?">
+    If you have shell access to the server, follow these steps:
+
+    1. **Stop Gogs**, then create a temporary admin user from the command line:
+
+       ```bash
+       su git
+       cd /home/git/gogs
+       gogs admin create-user --name tmpuser --password tmppassword --admin --email tmp@example.com
+       ```
+
+    2. **Start Gogs** again, then log in as `tmpuser` in your browser. Navigate to **Admin Panel** > **Users**, click **Edit** next to the original administrator account, and set a new password.
+
+    3. **Clean up** by logging out, logging back in as the original administrator with the new password, and then deleting the `tmpuser` account from **Admin Panel** > **Users**.
+
+    It is safest to stop Gogs before creating the temporary user via the command line, then start it again afterward.
+  </Accordion>
+</AccordionGroup>
+
+## Repository management
+
+<AccordionGroup>
+  <Accordion title="How do I grant Git hooks permission to a user?">
+    <Warning>
+      **Git hooks permission is a high-level privilege.** It can allow arbitrary code execution on the server. Only grant it to users you fully trust.
+    </Warning>
+
+    To enable or disable this permission, go to **Admin Panel** > **Users**, select the user, and toggle the Git hooks permission in their account settings (`/admin/users/:userid`).
+  </Accordion>
+</AccordionGroup>
+
+## Other
+
+<AccordionGroup>
+  <Accordion title="Why can't I create a wiki for my mirrored repository?">
+    Mirrored repositories are read-only copies of an upstream repository, so they cannot have their own wiki.
+
+    If you see the "Welcome to Wiki!" page but no green **Create the first page** button, your repository was most likely created as a mirror. You have two options:
+
+    1. Edit the wiki on the upstream repository that is being mirrored.
+    2. Convert the mirror to a regular repository under **Settings** > **Danger Zone** if you no longer need it to sync from the upstream.
+  </Accordion>
+</AccordionGroup>

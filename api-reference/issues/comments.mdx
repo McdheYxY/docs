@@ -1,0 +1,312 @@
+---
+title: "REST API Endpoints for Issue Comments"
+sidebarTitle: "Comments"
+description: "Create, edit, delete, and list comments on Gogs issues. POST /repos/{owner}/{repo}/issues/{index}/comments and related endpoints."
+---
+
+Comments let collaborators discuss and provide updates on individual issues. You can also list all comments across an entire repository to build activity feeds or audit trails.
+
+## Create a comment
+
+<code>POST /repos/\{owner\}/\{repo\}/issues/\{index\}/comments</code>
+
+Adds a new comment to the specified issue.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+### Request body
+
+<ParamField body="body" type="string" required>
+  The text content of the comment. Supports Markdown.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/comments \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "body": "I can reproduce this on v0.12.3. Will investigate."
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the newly created comment object.
+
+```json
+{
+  "id": 87,
+  "html_url": "https://gogs.example.com/alice/myrepo/issues/42#issuecomment-87",
+  "user": {
+    "id": 2,
+    "username": "jsmith",
+    "login": "jsmith",
+    "full_name": "John Smith",
+    "email": "jsmith@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/2"
+  },
+  "body": "I can reproduce this on v0.12.3. Will investigate.",
+  "created_at": "2024-01-16T09:00:00Z",
+  "updated_at": "2024-01-16T09:00:00Z"
+}
+```
+
+---
+
+## Edit a comment
+
+<code>PATCH /repos/\{owner\}/\{repo\}/issues/\{index\}/comments/\{id\}</code>
+
+Updates the body of an existing comment. You can only edit comments you authored, unless you have write access to the repository.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the comment.
+</ParamField>
+
+### Request body
+
+<ParamField body="body" type="string" required>
+  The updated text content for the comment. Supports Markdown.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/comments/87 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "body": "Reproduced on v0.12.3 and v0.12.4. Root cause identified."
+  }'
+```
+
+### Response
+
+Returns `200 OK` with the updated comment object.
+
+```json
+{
+  "id": 87,
+  "html_url": "https://gogs.example.com/alice/myrepo/issues/42#issuecomment-87",
+  "user": {
+    "id": 2,
+    "username": "jsmith",
+    "login": "jsmith",
+    "full_name": "John Smith",
+    "email": "jsmith@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/2"
+  },
+  "body": "Reproduced on v0.12.3 and v0.12.4. Root cause identified.",
+  "created_at": "2024-01-16T09:00:00Z",
+  "updated_at": "2024-01-16T11:45:00Z"
+}
+```
+
+---
+
+## Delete a comment
+
+<code>DELETE /repos/\{owner\}/\{repo\}/issues/\{index\}/comments/\{id\}</code>
+
+Permanently deletes a comment from an issue.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the comment to delete.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/comments/87 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+## List comments on an issue
+
+<code>GET /repos/\{owner\}/\{repo\}/issues/\{index\}/comments</code>
+
+Returns all comments on a specific issue, ordered by creation time.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+<ParamField path="index" type="string" required>
+  The sequential index number of the issue.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="since" type="string">
+  Return only comments updated at or after this time. Must be a valid RFC 3339 timestamp (e.g., `2024-01-01T00:00:00Z`).
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url 'https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/42/comments?since=2024-01-01T00:00:00Z' \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of comment objects.
+
+```json
+[
+  {
+    "id": 85,
+    "html_url": "https://gogs.example.com/alice/myrepo/issues/42#issuecomment-85",
+    "user": {
+      "id": 1,
+      "username": "alice",
+      "login": "alice",
+      "full_name": "Alice Smith",
+      "email": "alice@example.com",
+      "avatar_url": "https://gogs.example.com/avatars/1"
+    },
+    "body": "This is a known issue. Tracking it here.",
+    "created_at": "2024-01-15T11:00:00Z",
+    "updated_at": "2024-01-15T11:00:00Z"
+  },
+  {
+    "id": 87,
+    "html_url": "https://gogs.example.com/alice/myrepo/issues/42#issuecomment-87",
+    "user": {
+      "id": 2,
+      "username": "jsmith",
+      "login": "jsmith",
+      "full_name": "John Smith",
+      "email": "jsmith@example.com",
+      "avatar_url": "https://gogs.example.com/avatars/2"
+    },
+    "body": "Reproduced on v0.12.3 and v0.12.4. Root cause identified.",
+    "created_at": "2024-01-16T09:00:00Z",
+    "updated_at": "2024-01-16T11:45:00Z"
+  }
+]
+```
+
+---
+
+## List comments in a repository
+
+<code>GET /repos/\{owner\}/\{repo\}/issues/comments</code>
+
+Returns all issue comments across the entire repository, regardless of which issue they belong to. Useful for building activity feeds or audit logs.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  The username or organization name that owns the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  The name of the repository.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="since" type="string">
+  Return only comments updated at or after this time. Must be a valid RFC 3339 timestamp (e.g., `2024-01-01T00:00:00Z`).
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url 'https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues/comments?since=2024-01-01T00:00:00Z' \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of comment objects from all issues in the repository.
+
+```json
+[
+  {
+    "id": 85,
+    "html_url": "https://gogs.example.com/alice/myrepo/issues/42#issuecomment-85",
+    "user": {
+      "id": 1,
+      "username": "alice",
+      "login": "alice",
+      "full_name": "Alice Smith",
+      "email": "alice@example.com",
+      "avatar_url": "https://gogs.example.com/avatars/1"
+    },
+    "body": "This is a known issue. Tracking it here.",
+    "created_at": "2024-01-15T11:00:00Z",
+    "updated_at": "2024-01-15T11:00:00Z"
+  }
+]
+```

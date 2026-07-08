@@ -1,0 +1,98 @@
+---
+title: "Store Large Files with Git LFS"
+sidebarTitle: "Git LFS"
+description: "Enable Git Large File Storage in Gogs to manage binary assets and large files with lightweight Git pointers, using local storage."
+---
+
+Git Large File Storage (LFS) lets you manage large binary files — design assets, compiled binaries, datasets — inside a Git repository without bloating its history. Instead of storing the files directly, Git LFS replaces them with lightweight text pointers and stores the actual content on a dedicated server.
+
+## How It Works
+
+The Git LFS client communicates with your Gogs server over HTTP/HTTPS using HTTP Basic Authentication. Once a request is authorized, the client receives instructions on where to fetch or upload the large file. Git LFS endpoints are automatically discovered by the client — no extra configuration is required on the client side.
+
+## Server Configuration
+
+Git LFS works out of the box with the default Gogs configuration. All options live in the `[lfs]` section of `custom/conf/app.ini`:
+
+```ini
+[lfs]
+; The storage backend for uploading new objects.
+STORAGE = local
+; The root path to store LFS objects on the local file system.
+OBJECTS_PATH = data/lfs-objects
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `STORAGE` | `local` | The storage backend for LFS objects. Only `local` is currently supported. |
+| `OBJECTS_PATH` | `data/lfs-objects` | The root path on the local file system where LFS objects are stored. |
+
+## Version Requirements
+
+To use Git LFS with your Gogs instance you need:
+
+- **Gogs 0.12** or later
+- **[Git LFS client](https://git-lfs.github.com/) 1.0.1** or later
+
+## Using Git LFS
+
+<Steps>
+  <Step title="Install the Git LFS client">
+    Install the [Git LFS client](https://git-lfs.github.com/) on your machine. Most package managers include it:
+
+    ```bash
+    # macOS
+    brew install git-lfs
+
+    # Debian/Ubuntu
+    sudo apt install git-lfs
+
+    # Initialize Git LFS (run once per machine)
+    git lfs install
+    ```
+  </Step>
+
+  <Step title="Track large file patterns">
+    Inside your repository, declare which file patterns Git LFS should manage:
+
+    ```bash
+    git lfs track "*.psd"
+    git lfs track "*.zip"
+    ```
+
+    This creates or updates a `.gitattributes` file in your repository root.
+  </Step>
+
+  <Step title="Commit .gitattributes">
+    Commit the `.gitattributes` file so that every contributor's Git LFS client knows which files to track:
+
+    ```bash
+    git add .gitattributes
+    git commit -m "Track large files with Git LFS"
+    ```
+  </Step>
+
+  <Step title="Push as usual">
+    Add, commit, and push your large files exactly as you would any other file. Git LFS handles the rest:
+
+    ```bash
+    git add design.psd
+    git commit -m "Add design file"
+    git push origin main
+    ```
+  </Step>
+</Steps>
+
+For a full walkthrough, see the official [Git LFS Tutorial](https://github.com/git-lfs/git-lfs/wiki/Tutorial).
+
+## Known Limitations
+
+<Note>
+  Be aware of the following limitations when using Git LFS with Gogs:
+
+  - **No S3 or object storage support.** Only local storage is available. All LFS objects are stored on the same server where Gogs runs. Support for object storage services such as Amazon S3 is tracked in [gogs/gogs#6065](https://github.com/gogs/gogs/issues/6065).
+
+  - **SSH remotes use HTTP for LFS transfers.** When you use an SSH remote, Git LFS objects still transfer over HTTP/HTTPS. Any LFS push or fetch will prompt for HTTP/HTTPS credentials. Configure a [Git credentials store](https://git-scm.com/docs/gitcredentials) to avoid repeated prompts.
+
+  - **No file locking support.** File locking is not supported. This feature is tracked in [gogs/gogs#6064](https://github.com/gogs/gogs/issues/6064).
+</Note>

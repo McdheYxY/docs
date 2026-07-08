@@ -1,0 +1,255 @@
+---
+title: "Configure External Authentication Sources"
+sidebarTitle: "Authentication"
+description: "Connect Gogs to LDAP, SMTP, PAM, or HTTP header authentication. Configure sources via the Admin Panel or config files in custom/conf/auth.d/."
+---
+
+Gogs supports several external authentication backends in addition to its built-in user accounts. Configure sources in **Admin Panel > Authentication Sources**, or by placing `.conf` files in `custom/conf/auth.d/`. Each `.conf` file describes one source in INI format, is keyed by `id`, and is loaded once at startup.
+
+## LDAP
+
+Gogs supports two variants of LDAP authentication: **Bind DN** and **Simple Auth**. In both cases, authentication works by binding to the LDAP server using the User DN and the password the user provided at login. The difference is that Bind DN performs a preliminary search — using dedicated Bind DN credentials — to resolve the User DN before attempting the bind.
+
+**When to use Bind DN:**
+
+- You need more security than blindly attempting a bind with a potentially non-existent User DN.
+- You want to allow login using attributes other than the username, such as email address or phone number.
+- Your LDAP server does not permit a User DN to query its own attributes or group memberships.
+
+The downside is that Bind DN requires storing bind credentials on the Gogs server. Gogs currently stores these credentials in plaintext, so grant the Bind DN the minimum privileges necessary.
+
+**When to use Simple Auth:**
+
+Use Simple Auth when you know the exact DN template for your users, and your LDAP server allows the User DN to query its own attributes. Simple Auth requires no separate bind account and no stored credentials beyond what the user provides at login.
+
+### Shared Fields
+
+The following fields apply to both Bind DN and Simple Auth configurations:
+
+| Field | Required | Description | Example |
+|---|---|---|---|
+| **Authentication Name** | Yes | A friendly name for this authentication source. | `My LDAP` |
+| **Security Protocol** | Yes | Connection security: Unencrypted, LDAPS, or StartTLS. | `LDAPS` |
+| **Host** | Yes | The address of the LDAP server. | `ldap.mydomain.com` |
+| **Port** | Yes | The LDAP connection port. Typically `389` for LDAP/StartTLS, `636` for LDAPS. | `389` |
+| **User Filter** | Yes | An LDAP filter specifying which users may log in. `%s` is substituted with the login name. | `(&(objectClass=posixAccount)(uid=%s))` |
+| **Email Attribute** | Yes | The LDAP attribute containing the user's email address. | `mail` |
+| **Admin Filter** | No | An LDAP filter applied to the User DN context to determine Gogs administrator status. | `(memberOf=cn=admins,cn=groups,dc=mydomain,dc=com)` |
+| **Username Attribute** | No | The LDAP attribute used as the Gogs account name after first sign-in. Leave empty to use the login name as typed. | `uid` |
+| **First Name Attribute** | No | The LDAP attribute containing the user's first name. | `givenName` |
+| **Surname Attribute** | No | The LDAP attribute containing the user's last name. | `sn` |
+
+You can also filter on group membership inside **User Filter** when the User DN object has `memberOf` attributes:
+
+```
+(&(objectClass=posixAccount)(uid=%s)(memberOf=cn=gogs_users,cn=groups,dc=mydomain,dc=com))
+```
+
+With Bind DN, the User Filter can match against multiple attributes at once:
+
+```
+(&(objectClass=Person)(|(uid=%s)(mail=%s)(mobile=%s)))
+```
+
+### Simple Auth Fields
+
+LDAP via Simple Auth adds the following field:
+
+| Field | Required | Description | Example |
+|---|---|---|---|
+| **User DN** | Yes | A template for the user's DN. `%s` is substituted with the login name. | `cn=%s,ou=Users,dc=mydomain,dc=com` |
+
+### Bind DN Fields
+
+LDAP via Bind DN adds the following fields:
+
+| Field | Required | Description | Example |
+|---|---|---|---|
+| **Bind DN** | No | The DN used to search for the user. Leave blank for anonymous search. | `cn=Search,dc=mydomain,dc=com` |
+| **Bind Password** | No | The password for the Bind DN above. Stored in plaintext — use a minimal-privilege account. | — |
+| **User Search Base** | Yes | The LDAP base under which user accounts will be searched. | `ou=Users,dc=mydomain,dc=com` |
+| **Fetch Attributes in Bind DN Context** | No | When enabled, user attributes are retrieved while bound as the Bind DN rather than the User DN. | — |
+
+### Group Membership Verification
+
+Optionally verify LDAP group membership using the following fields:
+
+| Field | Required | Description | Example |
+|---|---|---|---|
+| **Group Search Base DN** | No | The LDAP base under which groups will be searched. | `ou=group,dc=mydomain,dc=com` |
+| **Group Filter** | No | An LDAP filter specifying which groups grant access. | `(&#124;(cn=gogs_users)(cn=admins))` |
+| **Group Attribute Containing List of Users** | No | The multi-valued group attribute listing members. | `memberUid` or `member` |
+| **User Attribute Listed in Group** | No | The user attribute referenced by the group membership attribute. | `uid` or `dn` |
+
+### Configuration Files
+
+Define LDAP sources as `.conf` files in `custom/conf/auth.d/` instead of — or in addition to — the Admin Panel.
+
+**LDAP Bind DN example:**
+
+```ini
+id           = 101
+type         = ldap_bind_dn
+name         = LDAP BindDN
+is_activated = true
+
+[config]
+host               = mydomain.com
+port               = 636
+# 0 - Unencrypted, 1 - LDAPS, 2 - StartTLS
+security_protocol  = 0
+skip_verify        = false
+bind_dn            =
+bind_password      =
+user_base          = ou=Users,dc=mydomain,dc=com
+attribute_username =
+attribute_name     =
+attribute_surname  =
+attribute_mail     = mail
+attributes_in_bind = false
+filter             = (&(objectClass=posixAccount)(cn=%s))
+admin_filter       =
+group_enabled      = false
+group_dn           =
+group_filter       =
+group_member_uid   =
+user_uid           =
+```
+
+**LDAP Simple Auth example:**
+
+```ini
+id           = 102
+type         = ldap_simple_auth
+name         = LDAP Simple Auth
+is_activated = true
+
+[config]
+host               = mydomain.com
+port               = 636
+# 0 - Unencrypted, 1 - LDAPS, 2 - StartTLS
+security_protocol  = 0
+skip_verify        = false
+bind_dn            =
+bind_password      =
+user_base          =
+user_dn            = cn=%s,ou=Users,dc=mydomain,dc=com
+attribute_username =
+attribute_name     =
+attribute_surname  =
+attribute_mail     = mail
+attributes_in_bind = false
+filter             = (&(objectClass=posixAccount)(cn=%s))
+admin_filter       =
+group_enabled      = false
+group_dn           =
+group_filter       =
+group_member_uid   =
+user_uid           =
+```
+
+### FreeIPA Examples
+
+The examples below assume your domain is `domain.com` and that users must belong to the `gogs_users` group to gain access.
+
+**FreeIPA with Simple Auth:**
+
+```ini
+user_dn            = uid=%s,cn=users,cn=accounts,dc=domain,dc=com
+filter             = (&(objectClass=posixAccount)(memberOf=cn=gogs_users,cn=groups,cn=accounts,dc=domain,dc=com))
+attribute_username = uid
+attribute_name     = givenName
+attribute_surname  = sn
+attribute_mail     = mail
+admin_filter       = (memberOf=cn=admins,cn=groups,cn=accounts,dc=domain,dc=com)
+group_enabled      = false
+```
+
+**FreeIPA with Bind DN (email login):**
+
+If you want to allow login by email address, note that FreeIPA does not grant anonymous search access to the `mail` attribute by default. Grant it with:
+
+```bash
+ipa permission-mod --includedattrs=mail 'System: Read User Standard Attributes'
+```
+
+Alternatively, request a dedicated bind user account from your LDAP administrators.
+
+> **Tip:** Gogs translates email logins to the corresponding user ID before making the LDAP authentication call. The only requirement is that the user's **first login** uses their user ID. After that, they can log in with either their user ID or their email address. Administrators can also edit the mapping on the user's **Edit Account** page.
+
+---
+
+## PAM
+
+To configure PAM authentication, set the **PAM Service Name** to the name of a file in `/etc/pam.d/`.
+
+If you want PAM to authenticate against standard Linux passwords, the user account running Gogs must have read access to `/etc/shadow`.
+
+### Configuration File
+
+```ini
+id           = 104
+type         = pam
+name         = System Auth
+is_activated = true
+
+[config]
+service_name = system-auth
+```
+
+---
+
+## SMTP
+
+SMTP authentication lets Gogs verify user credentials by logging in to your SMTP host. Configure the following fields:
+
+| Field | Required | Description | Example |
+|---|---|---|---|
+| **Authentication Name** | Yes | A name for this authentication source. | `Company SMTP` |
+| **SMTP Authentication Type** | Yes | The auth mechanism: `PLAIN` or `LOGIN`. | `PLAIN` |
+| **Host** | Yes | The address of the SMTP server. | `smtp.mydomain.com` |
+| **Port** | Yes | The SMTP connection port. | `587` |
+| **Allowed Domains** | No | Restrict login to specific email domains. Separate multiple domains with commas. | `gogs.io,mydomain.com` |
+| **Enable TLS Encryption** | No | Enable TLS for the authentication connection. | — |
+| **Skip TLS Verify** | No | Disable TLS certificate verification. | — |
+
+### Configuration File
+
+```ini
+id           = 103
+type         = smtp
+name         = GMail
+is_activated = true
+
+[config]
+# Either "PLAIN" or "LOGIN"
+auth            = PLAIN
+host            = smtp.gmail.com
+port            = 587
+allowed_domains =
+tls             = true
+skip_verify     = false
+```
+
+---
+
+## HTTP Header Authentication
+
+If your reverse proxy already handles user authentication (e.g. via SSO, OAuth, or client certificates), Gogs can trust the authenticated username passed in an HTTP request header. Configure this in `custom/conf/app.ini` under `[auth]`:
+
+```ini
+[auth]
+ENABLE_REVERSE_PROXY_AUTHENTICATION    = true
+REVERSE_PROXY_AUTHENTICATION_HEADER   = X-WEBAUTH-USER
+ENABLE_REVERSE_PROXY_AUTO_REGISTRATION = false
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `ENABLE_REVERSE_PROXY_AUTHENTICATION` | `false` | Enable reading the authenticated username from a request header. |
+| `REVERSE_PROXY_AUTHENTICATION_HEADER` | `X-WEBAUTH-USER` | The HTTP header containing the authenticated username. |
+| `ENABLE_REVERSE_PROXY_AUTO_REGISTRATION` | `false` | Automatically create a Gogs account for users that do not yet exist. When enabled, new accounts are created with an activated status and a placeholder email that the user can update after first login. |
+
+<Warning>
+  Only enable HTTP header authentication if Gogs is **exclusively** accessed through a trusted reverse proxy that sets the header. If Gogs is exposed directly to the internet with this feature enabled, anyone can impersonate any user by setting the header themselves.
+</Warning>

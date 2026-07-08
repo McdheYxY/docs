@@ -1,0 +1,462 @@
+---
+title: "REST API Endpoints for Branches, Tags, and Commits"
+sidebarTitle: "Branches & Tags"
+description: "List branches, get a branch, list tags, list commits, and get a single commit from a Gogs repository via the REST API."
+---
+
+
+All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+
+## Authentication
+
+Every endpoint on this page requires a personal access token passed as an HTTP header:
+
+```
+Authorization: token {YOUR_ACCESS_TOKEN}
+```
+
+---
+
+## List branches
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/branches</span>
+</div>
+
+Returns all branches in the specified repository.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/branches \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of branch objects.
+
+  <Expandable title="Branch object fields">
+    <ResponseField name="name" type="string">
+      Branch name.
+    </ResponseField>
+    <ResponseField name="commit" type="object">
+      The latest commit on this branch.
+      <Expandable title="Commit fields">
+        <ResponseField name="id" type="string">Commit SHA.</ResponseField>
+        <ResponseField name="message" type="string">Commit message.</ResponseField>
+        <ResponseField name="url" type="string">API URL for the commit.</ResponseField>
+        <ResponseField name="author" type="object">Author: `name`, `email`, `username`.</ResponseField>
+        <ResponseField name="committer" type="object">Committer: `name`, `email`, `username`.</ResponseField>
+        <ResponseField name="timestamp" type="string (date-time)">Commit timestamp.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+[
+  {
+    "name": "main",
+    "commit": {
+      "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+      "message": "Update README",
+      "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/a1b2c3d4",
+      "author": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+      "committer": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+      "timestamp": "2024-04-01T10:00:00Z"
+    }
+  },
+  {
+    "name": "feature/new-api",
+    "commit": {
+      "id": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+      "message": "Add new endpoint",
+      "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/b2c3d4e5",
+      "author": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+      "committer": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+      "timestamp": "2024-04-02T08:30:00Z"
+    }
+  }
+]
+```
+
+---
+
+## Get a branch
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/branches/\{branch\}</span>
+</div>
+
+Returns information about a single branch including its latest commit.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="branch" type="string" required>
+  Branch name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/branches/main \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  A single branch object with `name` and `commit` fields. See [List branches](#list-branches) for the full schema.
+</ResponseField>
+
+```json
+{
+  "name": "main",
+  "commit": {
+    "id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+    "message": "Update README",
+    "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/a1b2c3d4",
+    "author": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+    "committer": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+    "timestamp": "2024-04-01T10:00:00Z"
+  }
+}
+```
+
+---
+
+## List tags
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/tags</span>
+</div>
+
+Returns all tags in the specified repository. Tags are returned with the commit they point to.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Owner of the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Name of the repository.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/tags \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of tag objects, each with `name` and `commit` fields identical in structure to [branch objects](#list-branches).
+</ResponseField>
+
+```json
+[
+  {
+    "name": "v1.0.0",
+    "commit": {
+      "id": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+      "message": "Release v1.0.0",
+      "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/c3d4e5f6",
+      "author": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+      "committer": { "name": "Jane Smith", "email": "jsmith@example.com", "username": "jsmith" },
+      "timestamp": "2024-01-01T12:00:00Z"
+    }
+  }
+]
+```
+
+---
+
+## List all commits
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/commits</span>
+</div>
+
+Returns a paginated list of commits in the repository, ordered from newest to oldest.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Owner of the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Name of the repository.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="sha" type="string">
+  Branch name, tag, or commit SHA to list commits from. Defaults to the repository's default branch.
+</ParamField>
+
+<ParamField query="pageSize" type="integer" default="30">
+  Number of commits per page.
+</ParamField>
+
+### Example request
+
+```bash
+# List commits on the main branch
+curl --request GET \
+  --url 'https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits?sha=main&pageSize=10' \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of commit objects.
+
+  <Expandable title="Commit object fields">
+    <ResponseField name="url" type="string">API URL for this commit.</ResponseField>
+    <ResponseField name="sha" type="string">Commit SHA.</ResponseField>
+    <ResponseField name="html_url" type="string">Web URL for viewing the commit.</ResponseField>
+    <ResponseField name="commit" type="object">
+      Inner commit details.
+      <Expandable title="Inner commit fields">
+        <ResponseField name="url" type="string">API URL.</ResponseField>
+        <ResponseField name="message" type="string">Commit message.</ResponseField>
+        <ResponseField name="author" type="object">Author signature: `name`, `email`, `date`.</ResponseField>
+        <ResponseField name="committer" type="object">Committer signature: `name`, `email`, `date`.</ResponseField>
+        <ResponseField name="tree" type="object">Tree reference: `url`, `sha`.</ResponseField>
+      </Expandable>
+    </ResponseField>
+    <ResponseField name="author" type="object">Gogs user who authored the commit.</ResponseField>
+    <ResponseField name="committer" type="object">Gogs user who committed.</ResponseField>
+    <ResponseField name="parents" type="array">Parent commit references: `url`, `sha`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+[
+  {
+    "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/a1b2c3d4",
+    "sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+    "html_url": "https://gogs.example.com/jsmith/my-repo/commit/a1b2c3d4",
+    "commit": {
+      "message": "Update README",
+      "author": { "name": "Jane Smith", "email": "jsmith@example.com", "date": "2024-04-01T10:00:00Z" },
+      "committer": { "name": "Jane Smith", "email": "jsmith@example.com", "date": "2024-04-01T10:00:00Z" },
+      "tree": { "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/trees/abc123", "sha": "abc123" }
+    },
+    "author": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+    "committer": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+    "parents": [{ "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/prevsha", "sha": "prevsha" }]
+  }
+]
+```
+
+---
+
+## Get a single commit
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/commits/\{sha\}</span>
+</div>
+
+Returns details for a specific commit identified by its full SHA.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="sha" type="string" required>
+  Full commit SHA.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  A single commit object. Fields are identical to each item in the [List all commits](#list-all-commits) response.
+</ResponseField>
+
+```json
+{
+  "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/a1b2c3d4",
+  "sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "html_url": "https://gogs.example.com/jsmith/my-repo/commit/a1b2c3d4",
+  "commit": {
+    "message": "Update README",
+    "author": { "name": "Jane Smith", "email": "jsmith@example.com", "date": "2024-04-01T10:00:00Z" },
+    "committer": { "name": "Jane Smith", "email": "jsmith@example.com", "date": "2024-04-01T10:00:00Z" },
+    "tree": { "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/trees/abc123", "sha": "abc123" }
+  },
+  "author": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+  "committer": { "id": 1, "username": "jsmith", "login": "jsmith", "full_name": "Jane Smith", "email": "jsmith@example.com", "avatar_url": "https://gogs.example.com/avatars/1" },
+  "parents": [{ "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/commits/b2c3d4e5", "sha": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3" }]
+}
+```
+
+---
+
+## Get EditorConfig definition
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/editorconfig/\{filepath\}</span>
+</div>
+
+Returns the EditorConfig rules that apply to the specified file. Gogs reads the repository's `.editorconfig` file and resolves the applicable settings for the given path.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Owner of the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Name of the repository.
+</ParamField>
+
+<ParamField path="filepath" type="string" required>
+  Filename or file path to look up EditorConfig rules for (e.g. `src/main.go`).
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/editorconfig/src/main.go \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  <Expandable title="Response fields">
+    <ResponseField name="charset" type="string">Character set, e.g. `"utf-8"`.</ResponseField>
+    <ResponseField name="indent_style" type="string">Indentation style: `"tab"` or `"space"`.</ResponseField>
+    <ResponseField name="indent_size" type="string">Number of spaces per indent level, e.g. `"4"`.</ResponseField>
+    <ResponseField name="end_of_line" type="string">Line-ending style: `"lf"`, `"cr"`, or `"crlf"`.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "charset": "utf-8",
+  "indent_style": "tab",
+  "indent_size": "4",
+  "end_of_line": "lf"
+}
+```
+
+---
+
+## List releases
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/releases</span>
+</div>
+
+Returns all releases for the specified repository, ordered from newest to oldest.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/releases \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of release objects.
+
+  <Expandable title="Release object fields">
+    <ResponseField name="id" type="integer">Unique release ID.</ResponseField>
+    <ResponseField name="tag_name" type="string">The Git tag name associated with this release.</ResponseField>
+    <ResponseField name="target_commitish" type="string">Branch or commit the tag was created from.</ResponseField>
+    <ResponseField name="name" type="string">Display name of the release.</ResponseField>
+    <ResponseField name="body" type="string">Release notes (Markdown).</ResponseField>
+    <ResponseField name="draft" type="boolean">Whether the release is a draft.</ResponseField>
+    <ResponseField name="prerelease" type="boolean">Whether the release is marked as a pre-release.</ResponseField>
+    <ResponseField name="author" type="object">The Gogs user who created the release.</ResponseField>
+    <ResponseField name="created_at" type="string (date-time)">Release creation timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+[
+  {
+    "id": 5,
+    "tag_name": "v2.0.0",
+    "target_commitish": "main",
+    "name": "Version 2.0.0",
+    "body": "## What's new\n\n- Feature A\n- Bug fixes",
+    "draft": false,
+    "prerelease": false,
+    "author": {
+      "id": 1,
+      "username": "jsmith",
+      "login": "jsmith",
+      "full_name": "Jane Smith",
+      "email": "jsmith@example.com",
+      "avatar_url": "https://gogs.example.com/avatars/1"
+    },
+    "created_at": "2024-03-15T18:00:00Z"
+  }
+]
+```

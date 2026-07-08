@@ -1,0 +1,326 @@
+---
+title: "REST API Endpoints for Repository Webhooks"
+sidebarTitle: "Webhooks"
+description: "Create, list, edit, and delete repository webhooks programmatically via the Gogs REST API. POST /repos/{owner}/{repo}/hooks."
+---
+
+
+All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+
+## Authentication
+
+Every endpoint on this page requires a personal access token passed as an HTTP header:
+
+```
+Authorization: token {YOUR_ACCESS_TOKEN}
+```
+
+---
+
+## Overview
+
+Webhooks let Gogs send an HTTP `POST` payload to a URL of your choice whenever repository events occur (e.g. pushes, issue opens, pull-request updates). Gogs supports four hook types:
+
+| Type | Description |
+|------|-------------|
+| `gogs` | Generic JSON payload to any HTTP endpoint |
+| `slack` | Slack-compatible incoming webhook format |
+| `discord` | Discord-compatible webhook format |
+| `dingtalk` | DingTalk robot webhook format |
+
+---
+
+## Create a hook
+
+<div className="api-method">
+  <span className="method post">POST</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/hooks</span>
+</div>
+
+Creates a new webhook on the repository. The hook starts receiving event deliveries immediately when `active` is set to `true`.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Request body
+
+<ParamField body="type" type="enum" required>
+  Hook type. One of `gogs`, `slack`, `discord`, or `dingtalk`.
+</ParamField>
+
+<ParamField body="config" type="object" required>
+  Hook-specific configuration.
+
+  <Expandable title="Config fields">
+    <ParamField body="config.url" type="string" required>
+      The URL to which event payloads are delivered.
+    </ParamField>
+    <ParamField body="config.secret" type="string">
+      An optional secret token used to sign delivery payloads. Gogs includes an `X-Gogs-Signature` HMAC header when a secret is set.
+    </ParamField>
+    <ParamField body="config.content_type" type="string">
+      Payload content type. Use `json` (default) or `form`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="events" type="string[]">
+  List of events that trigger the hook. Supported values include `push`, `create`, `delete`, `fork`, `issues`, `issue_comment`, `pull_request`, `release`. Defaults to `["push"]` when omitted.
+</ParamField>
+
+<ParamField body="active" type="boolean" default="false">
+  Whether the hook is active and should receive deliveries.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/hooks \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "type": "gogs",
+    "config": {
+      "url": "https://ci.example.com/gogs-webhook",
+      "secret": "my-webhook-secret",
+      "content_type": "json"
+    },
+    "events": ["push", "pull_request"],
+    "active": true
+  }'
+```
+
+### Response
+
+<ResponseField name="201 Created" type="object">
+  Returns the newly created hook object.
+
+  <Expandable title="Response fields">
+    <ResponseField name="id" type="integer">Unique hook ID.</ResponseField>
+    <ResponseField name="type" type="enum">
+      Hook type: `gogs`, `slack`, `discord`, or `dingtalk`.
+    </ResponseField>
+    <ResponseField name="events" type="string[]">Array of events that trigger this hook.</ResponseField>
+    <ResponseField name="active" type="boolean">Whether the hook is enabled.</ResponseField>
+    <ResponseField name="config" type="object">The hook's configuration object (URL, content type, etc.).</ResponseField>
+    <ResponseField name="created_at" type="string (date-time)">When the hook was created.</ResponseField>
+    <ResponseField name="updated_at" type="string (date-time)">When the hook was last modified.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "id": 7,
+  "type": "gogs",
+  "events": ["push", "pull_request"],
+  "active": true,
+  "config": {
+    "url": "https://ci.example.com/gogs-webhook",
+    "content_type": "json"
+  },
+  "created_at": "2024-05-01T10:00:00Z",
+  "updated_at": "2024-05-01T10:00:00Z"
+}
+```
+
+---
+
+## List hooks
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/hooks</span>
+</div>
+
+Returns all webhooks configured for the repository.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/hooks \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="array">
+  An array of hook objects. Each item has the same schema as the [Create a hook](#create-a-hook) response.
+</ResponseField>
+
+```json
+[
+  {
+    "id": 7,
+    "type": "gogs",
+    "events": ["push", "pull_request"],
+    "active": true,
+    "config": {
+      "url": "https://ci.example.com/gogs-webhook",
+      "content_type": "json"
+    },
+    "created_at": "2024-05-01T10:00:00Z",
+    "updated_at": "2024-05-01T10:00:00Z"
+  },
+  {
+    "id": 8,
+    "type": "slack",
+    "events": ["push"],
+    "active": true,
+    "config": {
+      "url": "https://hooks.slack.com/services/T00/B00/xxxxx",
+      "content_type": "json"
+    },
+    "created_at": "2024-05-02T09:00:00Z",
+    "updated_at": "2024-05-02T09:00:00Z"
+  }
+]
+```
+
+---
+
+## Edit a hook
+
+<div className="api-method">
+  <span className="method patch">PATCH</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/hooks/\{id\}</span>
+</div>
+
+Updates an existing webhook. Only the fields you include are changed — omitted fields retain their current values.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  Hook ID.
+</ParamField>
+
+### Request body
+
+<ParamField body="config" type="object" required>
+  Updated hook configuration.
+
+  <Expandable title="Config fields">
+    <ParamField body="config.url" type="string">
+      New delivery URL.
+    </ParamField>
+    <ParamField body="config.secret" type="string">
+      New or updated HMAC secret. Send an empty string to clear it.
+    </ParamField>
+    <ParamField body="config.content_type" type="string">
+      Payload content type: `json` or `form`.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="events" type="string[]">
+  Replaces the full list of subscribed events.
+</ParamField>
+
+<ParamField body="active" type="boolean">
+  Enable or disable the hook.
+</ParamField>
+
+### Example request
+
+```bash
+# Disable the hook and change the target URL
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/hooks/7 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "config": {
+      "url": "https://ci.example.com/new-webhook-endpoint",
+      "content_type": "json",
+      "secret": "updated-secret"
+    },
+    "events": ["push"],
+    "active": false
+  }'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  Returns the updated hook object. Fields are identical to the [Create a hook](#create-a-hook) response schema.
+</ResponseField>
+
+```json
+{
+  "id": 7,
+  "type": "gogs",
+  "events": ["push"],
+  "active": false,
+  "config": {
+    "url": "https://ci.example.com/new-webhook-endpoint",
+    "content_type": "json"
+  },
+  "created_at": "2024-05-01T10:00:00Z",
+  "updated_at": "2024-06-01T14:30:00Z"
+}
+```
+
+---
+
+## Delete a hook
+
+<div className="api-method">
+  <span className="method delete">DELETE</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/hooks/\{id\}</span>
+</div>
+
+Permanently deletes a webhook from the repository. After deletion, no further deliveries will be sent for this hook.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="id" type="string" required>
+  Hook ID.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/hooks/7 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="204 No Content">
+  The webhook was successfully deleted. No response body is returned.
+</ResponseField>

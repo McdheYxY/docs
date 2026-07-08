@@ -1,0 +1,301 @@
+---
+title: "REST API Endpoints for Organization Teams"
+sidebarTitle: "Teams"
+description: "List teams in an organization and manage team members and repositories via the Gogs administration API."
+---
+
+Teams define a group of users within an organization with a shared level of access to a set of repositories. The listing endpoint is available to organization members, while the create, membership, and repository management endpoints require admin privileges.
+
+<Note>
+  All endpoints under `/admin/` require an **admin** access token. Regular user tokens will receive a `403 Forbidden` response.
+</Note>
+
+## List teams of an organization
+
+<code>GET /orgs/\{orgname\}/teams</code>
+
+Returns all teams in the specified organization. You must be a member of the organization to use this endpoint.
+
+**Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="orgname" type="string" required>
+  The username of the organization.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/orgs/my-org/teams \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of team objects.
+
+```json
+[
+  {
+    "id": 5,
+    "name": "Developers",
+    "description": "Core development team",
+    "permission": "write"
+  },
+  {
+    "id": 6,
+    "name": "Reviewers",
+    "description": "Code review team",
+    "permission": "read"
+  }
+]
+```
+
+Each team object includes the following fields:
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer | Numeric team ID. |
+| `name` | string | Team display name. |
+| `description` | string | Optional description. |
+| `permission` | string | Access level: `read`, `write`, `admin`, or `owner`. |
+
+---
+
+## Create a team (admin)
+
+<code>POST /admin/orgs/\{orgname\}/teams</code>
+
+Creates a new team inside an organization with the specified access level.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="orgname" type="string" required>
+  The username of the organization where the team will be created.
+</ParamField>
+
+### Request body
+
+<ParamField body="name" type="string" required>
+  The display name of the team.
+</ParamField>
+
+<ParamField body="description" type="string">
+  An optional description for the team.
+</ParamField>
+
+<ParamField body="permission" type="string" default="read">
+  The permission level for team members. One of `read`, `write`, or `admin`.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/admin/orgs/my-org/teams \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "name": "Developers",
+    "description": "Core development team",
+    "permission": "write"
+  }'
+```
+
+### Response
+
+Returns `201 Created` with the new team object.
+
+```json
+{
+  "id": 5,
+  "name": "Developers",
+  "description": "Core development team",
+  "permission": "write"
+}
+```
+
+---
+
+## Add team membership (admin)
+
+<code>PUT /admin/teams/\{id\}/members/\{username\}</code>
+
+Adds a user to a team. If the user is already a member, this call is idempotent and returns the same success response.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the team.
+</ParamField>
+
+<ParamField path="username" type="string" required>
+  The username of the user to add.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PUT \
+  --url https://gogs.example.com/api/v1/admin/teams/5/members/jsmith \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+## Remove team membership (admin)
+
+<code>DELETE /admin/teams/\{id\}/members/\{username\}</code>
+
+Removes a user from a team. This does not delete the user's account.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the team.
+</ParamField>
+
+<ParamField path="username" type="string" required>
+  The username of the user to remove.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/admin/teams/5/members/jsmith \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+## List all members of a team (admin)
+
+<code>GET /admin/teams/\{id\}/members</code>
+
+Returns all users who are members of the specified team.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the team.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/admin/teams/5/members \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `200 OK` with an array of user objects.
+
+```json
+[
+  {
+    "id": 2,
+    "username": "jsmith",
+    "login": "jsmith",
+    "full_name": "John Smith",
+    "email": "jsmith@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/2"
+  },
+  {
+    "id": 3,
+    "username": "bjones",
+    "login": "bjones",
+    "full_name": "Bob Jones",
+    "email": "bjones@example.com",
+    "avatar_url": "https://gogs.example.com/avatars/3"
+  }
+]
+```
+
+<Note>
+  The `login` field is an alias for `username` included for GitHub API compatibility.
+</Note>
+
+---
+
+## Add or update team repository (admin)
+
+<code>PUT /admin/teams/\{id\}/repos/\{reponame\}</code>
+
+Grants a team access to a repository, or updates the team's access if it already has a relationship with that repository.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the team.
+</ParamField>
+
+<ParamField path="reponame" type="string" required>
+  The name of the repository to add to the team.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PUT \
+  --url https://gogs.example.com/api/v1/admin/teams/5/repos/my-repo \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `204 No Content` on success. No body is returned.
+
+---
+
+## Remove team repository (admin)
+
+<code>DELETE /admin/teams/\{id\}/repos/\{reponame\}</code>
+
+Revokes a team's access to a repository. The repository itself is not deleted.
+
+**Authentication:** `Authorization: token {YOUR_ADMIN_ACCESS_TOKEN}` _(required)_
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The numeric ID of the team.
+</ParamField>
+
+<ParamField path="reponame" type="string" required>
+  The name of the repository to remove from the team.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/admin/teams/5/repos/my-repo \
+  --header 'Authorization: token YOUR_ADMIN_ACCESS_TOKEN'
+```
+
+### Response
+
+Returns `204 No Content` on success. No body is returned.

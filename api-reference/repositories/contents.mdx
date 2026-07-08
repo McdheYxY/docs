@@ -1,0 +1,470 @@
+---
+title: "REST API Endpoints for Repository Contents"
+sidebarTitle: "Contents"
+description: "Read and write file contents in a repository. GET /repos/{owner}/{repo}/contents, POST to create or update files, and download raw content."
+---
+
+
+All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+
+## Authentication
+
+Every endpoint on this page requires a personal access token passed as an HTTP header:
+
+```
+Authorization: token {YOUR_ACCESS_TOKEN}
+```
+
+---
+
+## Get file contents
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/contents/\{filepath\}</span>
+</div>
+
+Returns the metadata and Base64-encoded content of a file, or a directory listing if the path points to a directory. This is the primary way to read file content through the API.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="filepath" type="string" required>
+  Path to the file or directory within the repository (e.g. `src/main.go` or `docs/`).
+</ParamField>
+
+### Query parameters
+
+<ParamField query="ref" type="string">
+  Branch name, tag, or commit SHA to read from. Defaults to the repository's default branch.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url 'https://gogs.example.com/api/v1/repos/jsmith/my-repo/contents/README.md?ref=main' \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  <Expandable title="Response fields">
+    <ResponseField name="type" type="enum">
+      Entry type. One of `file`, `dir`, `symlink`, `submodule`.
+    </ResponseField>
+    <ResponseField name="encoding" type="string">
+      Encoding of `content`. Always `base64` for files.
+    </ResponseField>
+    <ResponseField name="size" type="integer">
+      File size in bytes.
+    </ResponseField>
+    <ResponseField name="name" type="string">
+      File or directory name.
+    </ResponseField>
+    <ResponseField name="path" type="string">
+      Full path within the repository.
+    </ResponseField>
+    <ResponseField name="content" type="string">
+      Base64-encoded file content (only present for `type: file`).
+    </ResponseField>
+    <ResponseField name="sha" type="string">
+      Blob SHA of the file. Required when you update a file via PUT.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      API URL for this resource.
+    </ResponseField>
+    <ResponseField name="git_url" type="string">
+      Git blob/tree API URL.
+    </ResponseField>
+    <ResponseField name="html_url" type="string">
+      Web URL for viewing the file in Gogs.
+    </ResponseField>
+    <ResponseField name="download_url" type="string">
+      Direct raw download URL.
+    </ResponseField>
+    <ResponseField name="_links" type="object">
+      Related links: `git`, `self`, `html`.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "type": "file",
+  "encoding": "base64",
+  "size": 512,
+  "name": "README.md",
+  "path": "README.md",
+  "content": "IyBteS1yZXBvCgpBIHNhbXBsZSByZXBvc2l0b3J5Lgo=",
+  "sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/contents/README.md",
+  "git_url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/blobs/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "html_url": "https://gogs.example.com/jsmith/my-repo/blob/main/README.md",
+  "download_url": "https://gogs.example.com/jsmith/my-repo/raw/main/README.md",
+  "_links": {
+    "git": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/blobs/a1b2c3d4e5f6",
+    "self": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/contents/README.md",
+    "html": "https://gogs.example.com/jsmith/my-repo/blob/main/README.md"
+  }
+}
+```
+
+---
+
+## Create or update a file
+
+<div className="api-method">
+  <span className="method put">PUT</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/contents/\{filepath\}</span>
+</div>
+
+Creates a new file or updates an existing file in the repository. The file content must be Base64-encoded. When updating an existing file you must supply the current file's SHA (obtainable from the [Get file contents](#get-file-contents) endpoint).
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Owner of the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Name of the repository.
+</ParamField>
+
+<ParamField path="filepath" type="string" required>
+  Path of the file to create or update (e.g. `docs/guide.md`).
+</ParamField>
+
+### Request body
+
+<ParamField body="message" type="string" required>
+  Commit message describing the change.
+</ParamField>
+
+<ParamField body="content" type="string" required>
+  Base64-encoded content of the file.
+</ParamField>
+
+<ParamField body="sha" type="string">
+  The blob SHA of the file being replaced. **Required when updating an existing file.** Omit when creating a new file.
+</ParamField>
+
+<ParamField body="branch" type="string">
+  Branch to commit to. Defaults to the repository's default branch.
+</ParamField>
+
+### Example request
+
+```bash
+# Base64-encode your content first:
+CONTENT=$(echo -n "# Hello World\n\nThis is my new file." | base64)
+
+curl --request PUT \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/contents/docs/hello.md \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data "{
+    \"message\": \"Add hello world doc\",
+    \"content\": \"$CONTENT\",
+    \"branch\": \"main\"
+  }"
+```
+
+### Response
+
+<ResponseField name="201 Created" type="object">
+  <Expandable title="Response fields">
+    <ResponseField name="content" type="object">
+      The updated file metadata object (same schema as the [Get file contents](#get-file-contents) response).
+    </ResponseField>
+    <ResponseField name="commit" type="object">
+      The commit that was created.
+      <Expandable title="Commit fields">
+        <ResponseField name="url" type="string">API URL of the commit.</ResponseField>
+        <ResponseField name="sha" type="string">Commit SHA.</ResponseField>
+        <ResponseField name="html_url" type="string">Web URL for viewing the commit.</ResponseField>
+        <ResponseField name="commit" type="object">
+          Inner commit details: `url`, `message`, `author`, `committer`, `tree`.
+        </ResponseField>
+        <ResponseField name="author" type="object">Gogs user who authored the commit.</ResponseField>
+        <ResponseField name="committer" type="object">Gogs user who committed the change.</ResponseField>
+        <ResponseField name="parents" type="array">Parent commit references (`url`, `sha`).</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "content": {
+    "type": "file",
+    "encoding": "base64",
+    "size": 38,
+    "name": "hello.md",
+    "path": "docs/hello.md",
+    "sha": "b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3",
+    "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/contents/docs/hello.md",
+    "html_url": "https://gogs.example.com/jsmith/my-repo/blob/main/docs/hello.md"
+  },
+  "commit": {
+    "sha": "c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4",
+    "message": "Add hello world doc",
+    "commit": {
+      "message": "Add hello world doc",
+      "author": { "name": "Jane Smith", "email": "jsmith@example.com", "date": "2024-04-01T10:00:00Z" },
+      "committer": { "name": "Jane Smith", "email": "jsmith@example.com", "date": "2024-04-01T10:00:00Z" },
+      "tree": { "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/trees/abc123", "sha": "abc123" }
+    }
+  }
+}
+```
+
+---
+
+## Download raw content
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/raw/\{ref\}/\{filepath\}</span>
+</div>
+
+Returns the raw (plain text) content of a file at a specific ref. This is useful for fetching scripts, configs, or any file without Base64 decoding.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="ref" type="string" required>
+  Branch name, tag, or commit SHA.
+</ParamField>
+
+<ParamField path="filepath" type="string" required>
+  Path to the file within the repository.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/raw/main/README.md \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="string (text/plain)">
+  The raw file content as plain text. No JSON wrapper.
+</ResponseField>
+
+```
+# my-repo
+
+A sample repository.
+```
+
+---
+
+## Download archive
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/archive/\{ref\}.\{format\}</span>
+</div>
+
+Downloads a compressed archive of the repository at a given ref. Supported formats are `zip` and `tar.gz`.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="ref" type="string" required>
+  Branch name, tag, or commit SHA combined with the format extension, e.g. `main.zip` or `v1.0.0.tar.gz`. The full path segment is `{ref}.{format}`.
+</ParamField>
+
+### Example request
+
+```bash
+# Download a zip archive of the main branch
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/archive/main.zip \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --output my-repo-main.zip
+
+# Download a tar.gz archive of a tagged release
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/archive/v1.2.0.tar.gz \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --output my-repo-v1.2.0.tar.gz
+```
+
+### Response
+
+<ResponseField name="200 OK" type="file (application/octet-stream)">
+  The binary archive file. Save it using your HTTP client's output option (e.g. `curl -o`).
+</ResponseField>
+
+---
+
+## Get a git blob
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/git/blobs/\{sha\}</span>
+</div>
+
+Returns a raw git blob by its SHA. Use this when you already have a blob SHA from a tree or commit and want to fetch the content directly without knowing its file path.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Owner of the repository.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Name of the repository.
+</ParamField>
+
+<ParamField path="sha" type="string" required>
+  SHA of the git blob.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/blobs/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  <Expandable title="Response fields">
+    <ResponseField name="content" type="string">
+      Base64-encoded blob content.
+    </ResponseField>
+    <ResponseField name="encoding" type="string">
+      Always `"base64"`.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      API URL of this blob.
+    </ResponseField>
+    <ResponseField name="sha" type="string">
+      The blob's SHA.
+    </ResponseField>
+    <ResponseField name="size" type="integer">
+      Size in bytes.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "content": "IyBteS1yZXBvCgpBIHNhbXBsZSByZXBvc2l0b3J5Lgo=",
+  "encoding": "base64",
+  "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/blobs/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "size": 512
+}
+```
+
+---
+
+## Get a tree
+
+<div className="api-method">
+  <span className="method get">GET</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/git/trees/\{sha\}</span>
+</div>
+
+Returns the git tree object for a given SHA. A tree represents the directory structure at a point in history. You can obtain a tree SHA from a commit's `commit.tree.sha` field.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+<ParamField path="sha" type="string" required>
+  Tree SHA.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/trees/abc123def456abc123def456abc123def456abc1 \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN'
+```
+
+### Response
+
+<ResponseField name="200 OK" type="object">
+  <Expandable title="Response fields">
+    <ResponseField name="sha" type="string">
+      The tree's SHA.
+    </ResponseField>
+    <ResponseField name="url" type="string">
+      API URL of this tree.
+    </ResponseField>
+    <ResponseField name="tree" type="array">
+      Array of tree entries.
+      <Expandable title="Tree entry fields">
+        <ResponseField name="path" type="string">Relative path of the entry.</ResponseField>
+        <ResponseField name="mode" type="string">Git file mode (e.g. `"100644"` for a regular file).</ResponseField>
+        <ResponseField name="type" type="string">Entry type: `blob` or `tree`.</ResponseField>
+        <ResponseField name="size" type="integer">Size in bytes (only for blobs).</ResponseField>
+        <ResponseField name="sha" type="string">SHA of the blob or sub-tree.</ResponseField>
+        <ResponseField name="url" type="string">API URL of the blob or sub-tree.</ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+```json
+{
+  "sha": "abc123def456abc123def456abc123def456abc1",
+  "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/trees/abc123def456abc123def456abc123def456abc1",
+  "tree": [
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "size": 512,
+      "sha": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+      "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/blobs/a1b2c3d4"
+    },
+    {
+      "path": "src",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5",
+      "url": "https://gogs.example.com/api/v1/repos/jsmith/my-repo/git/trees/d4e5f6a1"
+    }
+  ]
+}
+```

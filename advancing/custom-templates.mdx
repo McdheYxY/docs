@@ -1,0 +1,81 @@
+---
+title: "Customize Gogs Templates and Static Files"
+sidebarTitle: "Custom Templates"
+description: "Override Gogs HTML templates, replace static assets, and inject custom CSS or JavaScript into every page using the custom/ directory."
+---
+
+Place all customizations under the `custom/` directory. Files there take precedence over Gogs defaults and survive code updates — you will never lose your changes when upgrading.
+
+<Warning>
+  Keep a record of every template file you override. When Gogs is upgraded, upstream changes to those templates will **not** be applied automatically, and your overrides may break or display outdated markup. Review your overrides after each Gogs release.
+</Warning>
+
+## Override HTML Templates
+
+Replace any HTML template (including email templates) by placing a customized copy under `custom/templates/` at the same relative path used in the Gogs source tree.
+
+For example, to customize the home page, copy `templates/home.tmpl` from the Gogs source and save your edited version to:
+
+```
+custom/templates/home.tmpl
+```
+
+**Edits to custom HTML templates require restarting Gogs to take effect.**
+
+> **Note:** Template overrides are disabled for email templates when `LOAD_ASSETS_FROM_DISK = true` is set under `[server]` in your `app.ini`. If you use that setting, email template overrides will not be applied.
+
+## Override Static Files
+
+Replace static assets — CSS, JavaScript, images — by placing your versions under `custom/public/` at the same relative path. For example, to replace the site favicon:
+
+```
+custom/public/img/favicon.png
+```
+
+**Edits to custom static files take effect immediately — no restart required.**
+
+## Inject Custom Content
+
+Inject HTML into every page without touching any core template. This is the **recommended approach** whenever possible: it has the minimum impact on Gogs internals and is the least likely to break during upgrades.
+
+| File | Injected location | Typical uses |
+|---|---|---|
+| `custom/templates/inject/head.tmpl` | Inside `<head>` | Custom stylesheets, meta tags, analytics scripts |
+| `custom/templates/inject/footer.tmpl` | Before `</body>` | JavaScript libraries, tracking code, custom footer content |
+
+## Example: Add a Custom CSS File
+
+<Steps>
+  <Step title="Create the CSS file">
+    Create the directory `custom/public/css/` if it does not already exist, then create your stylesheet:
+
+    ```
+    custom/public/css/custom.css
+    ```
+
+    Add your CSS rules. For example:
+
+    ```css
+    /* custom/public/css/custom.css */
+    .dashboard .news .news-item .header {
+      color: #333;
+    }
+
+    footer {
+      background-color: #f5f5f5;
+    }
+    ```
+  </Step>
+
+  <Step title="Link the stylesheet via head.tmpl">
+    Create (or edit) `custom/templates/inject/head.tmpl` and add a `<link>` tag pointing to your CSS file:
+
+    ```html
+    <link rel="stylesheet" href="/css/custom.css">
+    ```
+  </Step>
+
+  <Step title="Restart Gogs">
+    Restart Gogs once to load the new `head.tmpl` injection template. After that initial restart, you can freely edit `custom.css` and changes will be served immediately — no further restarts needed for CSS updates.
+  </Step>
+</Steps>

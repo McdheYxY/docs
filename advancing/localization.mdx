@@ -1,0 +1,71 @@
+---
+title: "Localize Gogs for Multiple Languages"
+sidebarTitle: "Localization"
+description: "Configure the languages available in Gogs, contribute translations via Crowdin, and override specific strings with custom locale files."
+---
+
+Gogs has supported multiple interface languages since **v0.5.0**. Users can switch their language instantly from the settings page without any administrator involvement.
+
+## Configuration
+
+Control which languages Gogs offers by editing the `[i18n]` section in `custom/conf/app.ini`. All supported languages are enabled by default:
+
+```ini
+[i18n]
+LANGS = en-US,zh-CN,zh-HK,de-DE,fr-FR,nl-NL,lv-LV,ru-RU,ja-JP,es-ES,pt-BR,pl-PL,bg-BG,it-IT
+NAMES = English,简体中文,繁體中文,Deutsch,Français,Nederlands,Latviešu,Русский,日本語,Español,Português do Brasil,Polski,български,Italiano
+```
+
+| Option | Description |
+|---|---|
+| `LANGS` | A comma-separated list of locale codes to enable. Each code corresponds to a locale file. |
+| `NAMES` | A comma-separated list of display names shown to users, in the same order as `LANGS`. |
+
+To restrict the available languages, remove the unwanted entries from **both** `LANGS` and `NAMES`. Keep the two lists in the same order and with the same number of entries — a mismatch will cause errors.
+
+## Contributing Translations
+
+Translations are managed through the [Gogs Crowdin project](https://crowdin.gogs.io/).
+
+<Steps>
+  <Step title="Sign up on Crowdin">
+    Create an account at [crowdin.gogs.io](https://crowdin.gogs.io/).
+  </Step>
+
+  <Step title="Translate untranslated strings">
+    Browse the available strings for your language and fill in any untranslated entries. Focus on conveying the meaning naturally in your language rather than producing a word-for-word literal translation.
+  </Step>
+
+  <Step title="Review existing translations">
+    Review translations that are already in place and suggest improvements where the wording feels unnatural or incorrect.
+  </Step>
+</Steps>
+
+### Finding and Correcting a Specific String
+
+If you spot an incorrectly translated string in the Gogs UI, search for it on Crowdin by its **key name** rather than the translated text — this is far more precise:
+
+- To fix the translation for "Home", search for the key `home`.
+- For keys nested inside a section, use the format `section:key_name`, for example `home:uname_holder`.
+
+## Testing Translations Locally
+
+To test a translation file without committing it to your repository, copy the locale file to:
+
+```
+custom/conf/locale/<file>
+```
+
+Then restart Gogs to load the updated strings.
+
+## Custom Locale Files
+
+To override individual strings from the official translation for your language, create a custom locale file at:
+
+```
+custom/conf/locale/locale_<lang>.ini
+```
+
+For example, to override specific English strings, create `custom/conf/locale/locale_en-US.ini`. Include **only** the keys you want to change — any key you omit will fall back to the official translation automatically.
+
+Restart Gogs to apply changes to custom locale files.

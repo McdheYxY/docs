@@ -1,0 +1,294 @@
+---
+title: "REST API Endpoints for SSH Public Keys"
+sidebarTitle: "SSH Keys"
+description: "Manage SSH public keys for your account and other users. Create, list, get, and delete keys via GET and POST /user/keys endpoints."
+---
+
+SSH public keys can be added to your Gogs account to enable passwordless Git operations over SSH. These endpoints let you manage your own keys and inspect keys belonging to other users.
+
+---
+
+## List your public keys
+
+<code>GET /user/keys</code>
+
+Returns all SSH public keys associated with your account.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/keys \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+Returns an array of public key objects.
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the key.
+</ResponseField>
+
+<ResponseField name="key" type="string">
+  The public key content.
+</ResponseField>
+
+<ResponseField name="url" type="string">
+  The API URL for this key.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The descriptive title of the key.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  The date and time the key was added, in RFC 3339 format.
+</ResponseField>
+
+```json 200
+[
+  {
+    "id": 123,
+    "key": "<string>",
+    "url": "<string>",
+    "title": "<string>",
+    "created_at": "2023-11-07T05:31:56Z"
+  }
+]
+```
+
+---
+
+## Create a public key
+
+<code>POST /user/keys</code>
+
+Adds a new SSH public key to your account.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Request Body
+
+<ParamField body="title" type="string" required>
+  A descriptive label for this key (e.g. `Work Laptop`).
+</ParamField>
+
+<ParamField body="key" type="string" required>
+  The full public key content (e.g. the contents of your `~/.ssh/id_ed25519.pub` file).
+</ParamField>
+
+### Example
+
+```bash
+curl --request POST \
+  --url https://gogs.example.com/api/v1/user/keys \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "title": "Work Laptop",
+    "key": "ssh-ed25519 AAAA..."
+  }'
+```
+
+### Response
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the newly created key.
+</ResponseField>
+
+<ResponseField name="key" type="string">
+  The public key content.
+</ResponseField>
+
+<ResponseField name="url" type="string">
+  The API URL for this key.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The descriptive title of the key.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  The date and time the key was added, in RFC 3339 format.
+</ResponseField>
+
+```json 201
+{
+  "id": 123,
+  "key": "ssh-ed25519 AAAA...",
+  "url": "<string>",
+  "title": "Work Laptop",
+  "created_at": "2023-11-07T05:31:56Z"
+}
+```
+
+---
+
+## Get a single public key
+
+<code>GET /user/keys/\{id\}</code>
+
+Returns details for a specific SSH public key by its ID.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  The unique ID of the key to retrieve.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/user/keys/42 \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the key.
+</ResponseField>
+
+<ResponseField name="key" type="string">
+  The public key content.
+</ResponseField>
+
+<ResponseField name="url" type="string">
+  The API URL for this key.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The descriptive title of the key.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  The date and time the key was added, in RFC 3339 format.
+</ResponseField>
+
+```json 200
+{
+  "id": 123,
+  "key": "<string>",
+  "url": "<string>",
+  "title": "<string>",
+  "created_at": "2023-11-07T05:31:56Z"
+}
+```
+
+---
+
+## Delete a public key
+
+<code>DELETE /user/keys/\{id\}</code>
+
+Removes an SSH public key from your account.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="id" type="string" required>
+  The unique ID of the key to delete.
+</ParamField>
+
+### Example
+
+```bash
+curl --request DELETE \
+  --url https://gogs.example.com/api/v1/user/keys/42 \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+```
+204 No Content
+```
+
+The key has been successfully deleted. No response body is returned.
+
+---
+
+## List public keys for a user
+
+<code>GET /users/\{username\}/keys</code>
+
+Returns all SSH public keys associated with the specified user's account.
+
+### Authorization
+
+<ParamField header="Authorization" type="string" required>
+  Personal access token. Use the format: `token {YOUR_ACCESS_TOKEN}`
+</ParamField>
+
+### Path Parameters
+
+<ParamField path="username" type="string" required>
+  The username whose public keys you want to list.
+</ParamField>
+
+### Example
+
+```bash
+curl --request GET \
+  --url https://gogs.example.com/api/v1/users/alice/keys \
+  --header 'Authorization: token {YOUR_ACCESS_TOKEN}'
+```
+
+### Response
+
+Returns an array of public key objects.
+
+<ResponseField name="id" type="integer">
+  The unique identifier of the key.
+</ResponseField>
+
+<ResponseField name="key" type="string">
+  The public key content.
+</ResponseField>
+
+<ResponseField name="url" type="string">
+  The API URL for this key.
+</ResponseField>
+
+<ResponseField name="title" type="string">
+  The descriptive title of the key.
+</ResponseField>
+
+<ResponseField name="created_at" type="string">
+  The date and time the key was added, in RFC 3339 format.
+</ResponseField>
+
+```json 200
+[
+  {
+    "id": 123,
+    "key": "<string>",
+    "url": "<string>",
+    "title": "<string>",
+    "created_at": "2023-11-07T05:31:56Z"
+  }
+]
+```
