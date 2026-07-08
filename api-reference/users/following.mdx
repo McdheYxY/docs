@@ -1,7 +1,7 @@
 ---
-title: "REST API Endpoints for Following Users"
+title: "Gogs REST API: Follow, Unfollow, and Follower Endpoints"
 sidebarTitle: "Following"
-description: "Follow and unfollow users, check follow status, and list followers and following. Uses PUT, DELETE, GET on /user/following endpoints."
+description: "Follow and unfollow other Gogs users, check follow relationships, and list the follower or following lists for any account on your instance."
 ---
 
 These endpoints allow you to follow and unfollow other users, inspect the social graph of any account, and check follow relationships programmatically.
@@ -136,7 +136,7 @@ Returns an array of user objects.
 
 ## Follow a user
 
-<code>PUT /user/following/\{username\}</code>
+<code>PUT /user/following/\{target\}</code>
 
 Starts following the specified user.
 
@@ -148,7 +148,7 @@ Starts following the specified user.
 
 ### Path Parameters
 
-<ParamField path="username" type="string" required>
+<ParamField path="target" type="string" required>
   The username of the user you want to follow.
 </ParamField>
 
@@ -162,7 +162,7 @@ curl --request PUT \
 
 ### Response
 
-```
+```text
 204 No Content
 ```
 
@@ -172,7 +172,7 @@ You are now following the user. No response body is returned.
 
 ## Unfollow a user
 
-<code>DELETE /user/following/\{username\}</code>
+<code>DELETE /user/following/\{target\}</code>
 
 Stops following the specified user.
 
@@ -184,7 +184,7 @@ Stops following the specified user.
 
 ### Path Parameters
 
-<ParamField path="username" type="string" required>
+<ParamField path="target" type="string" required>
   The username of the user you want to unfollow.
 </ParamField>
 
@@ -198,7 +198,7 @@ curl --request DELETE \
 
 ### Response
 
-```
+```text
 204 No Content
 ```
 
@@ -208,7 +208,7 @@ You have successfully unfollowed the user. No response body is returned.
 
 ## Check if you follow a user
 
-<code>GET /user/following/\{username\}</code>
+<code>GET /user/following/\{target\}</code>
 
 Returns `204 No Content` if you are following the specified user, or `404 Not Found` if you are not.
 
@@ -220,7 +220,7 @@ Returns `204 No Content` if you are following the specified user, or `404 Not Fo
 
 ### Path Parameters
 
-<ParamField path="username" type="string" required>
+<ParamField path="target" type="string" required>
   The username to check.
 </ParamField>
 
@@ -234,7 +234,7 @@ curl --request GET \
 
 ### Response
 
-```
+```text
 204 No Content   — You are following this user.
 404 Not Found    — You are not following this user.
 ```
@@ -411,7 +411,7 @@ curl --request GET \
 
 ### Response
 
-```
+```text
 204 No Content   — alice is following bob.
 404 Not Found    — alice is not following bob.
 ```

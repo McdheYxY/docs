@@ -1,11 +1,10 @@
 ---
-title: "REST API Endpoints for Repository Management"
+title: "Gogs API: Create, List, Search, and Migrate Repositories"
 sidebarTitle: "Manage Repos"
-description: "Create, get, delete, list, search, migrate, and fork repositories using the Gogs REST API. Covers GET, POST, DELETE /repos endpoints."
+description: "Create, list, search, migrate, fork, and delete repos via the Gogs REST API. Covers /user/repos, /orgs, /repos/migrate, and mirror-sync."
 ---
 
-
-All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+Use these endpoints to create and manage repositories on your Gogs instance. All paths are relative to your base URL: `https://{your-gogs-host}/api/v1`
 
 ## Authentication
 
@@ -361,18 +360,18 @@ curl --request GET \
 
 <div className="api-method">
   <span className="method post">POST</span>
-  <span className="path">/orgs/\{orgname\}/repos</span>
+  <span className="path">/org/\{org\}/repos</span>
 </div>
 
 Creates a new repository under an organization. You must have owner or admin permissions for the organization.
 
-<Callout type="info">
-  The underlying API path uses `/org/{org}/repos`. Make sure you have organization owner or admin rights before calling this endpoint.
-</Callout>
+<Note>
+  This endpoint uses the path `/org/{org}/repos` (singular). You must have organization owner or admin rights before calling this endpoint.
+</Note>
 
 ### Path parameters
 
-<ParamField path="orgname" type="string" required>
+<ParamField path="org" type="string" required>
   Organization name.
 </ParamField>
 
@@ -672,3 +671,123 @@ curl --request GET \
   }
 ]
 ```
+
+---
+
+## Edit issue tracker settings
+
+<div className="api-method">
+  <span className="method patch">PATCH</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/issue-tracker</span>
+</div>
+
+Updates the issue tracker configuration for a repository. Use this to enable or disable the built-in issue tracker, or to redirect issues to an external tracker.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Request body
+
+<ParamField body="enable_issues" type="boolean">
+  Whether to enable the issue tracker.
+</ParamField>
+
+<ParamField body="enable_external_tracker" type="boolean">
+  Whether to use an external issue tracker instead of the built-in one.
+</ParamField>
+
+<ParamField body="external_tracker_url" type="string">
+  URL of the external issue tracker.
+</ParamField>
+
+<ParamField body="tracker_url_format" type="string">
+  URL format string for individual issues in the external tracker (e.g. `https://issues.example.com/{user}/{repo}/{index}`).
+</ParamField>
+
+<ParamField body="tracker_issue_style" type="enum">
+  Numbering style for the external tracker. One of `numeric` or `alphanumeric`.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/issue-tracker \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "enable_issues": true,
+    "enable_external_tracker": false
+  }'
+```
+
+### Response
+
+<ResponseField name="204 No Content">
+  Issue tracker settings were updated successfully. No response body is returned.
+</ResponseField>
+
+---
+
+## Edit wiki settings
+
+<div className="api-method">
+  <span className="method patch">PATCH</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/wiki</span>
+</div>
+
+Updates the wiki configuration for a repository. Use this to enable or disable the built-in wiki, control public access, or redirect to an external wiki.
+
+### Path parameters
+
+<ParamField path="owner" type="string" required>
+  Repository owner.
+</ParamField>
+
+<ParamField path="repo" type="string" required>
+  Repository name.
+</ParamField>
+
+### Request body
+
+<ParamField body="enable_wiki" type="boolean">
+  Whether to enable the wiki.
+</ParamField>
+
+<ParamField body="allow_public_wiki" type="boolean">
+  Whether the wiki is publicly accessible (without authentication).
+</ParamField>
+
+<ParamField body="enable_external_wiki" type="boolean">
+  Whether to use an external wiki instead of the built-in one.
+</ParamField>
+
+<ParamField body="external_wiki_url" type="string">
+  URL of the external wiki.
+</ParamField>
+
+### Example request
+
+```bash
+curl --request PATCH \
+  --url https://gogs.example.com/api/v1/repos/jsmith/my-repo/wiki \
+  --header 'Authorization: token YOUR_ACCESS_TOKEN' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "enable_wiki": true,
+    "allow_public_wiki": false
+  }'
+```
+
+### Response
+
+<ResponseField name="204 No Content">
+  Wiki settings were updated successfully. No response body is returned.
+</ResponseField>

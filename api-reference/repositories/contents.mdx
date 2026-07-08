@@ -1,11 +1,10 @@
 ---
-title: "REST API Endpoints for Repository Contents"
+title: "Gogs REST API: File Contents and Git Object Endpoints"
 sidebarTitle: "Contents"
-description: "Read and write file contents in a repository. GET /repos/{owner}/{repo}/contents, POST to create or update files, and download raw content."
+description: "Read and write repository file contents in Gogs. GET /contents for metadata, PUT to create or update files, and download raw content or archives."
 ---
 
-
-All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+Use these endpoints to read, create, and update file content in a repository, and to download raw files or compressed archives. All paths are relative to your base URL: `https://{your-gogs-host}/api/v1`
 
 ## Authentication
 
@@ -282,10 +281,10 @@ A sample repository.
 
 <div className="api-method">
   <span className="method get">GET</span>
-  <span className="path">/repos/\{owner\}/\{repo\}/archive/\{ref\}.\{format\}</span>
+  <span className="path">/repos/\{owner\}/\{repo\}/archive/\{archive\}</span>
 </div>
 
-Downloads a compressed archive of the repository at a given ref. Supported formats are `zip` and `tar.gz`.
+Downloads a compressed archive of the repository at a given ref. Supported formats are `zip` and `tar.gz`. Construct the `{archive}` path segment as `{ref}.{format}`, for example `main.zip` or `v1.0.0.tar.gz`.
 
 ### Path parameters
 
@@ -297,8 +296,8 @@ Downloads a compressed archive of the repository at a given ref. Supported forma
   Repository name.
 </ParamField>
 
-<ParamField path="ref" type="string" required>
-  Branch name, tag, or commit SHA combined with the format extension, e.g. `main.zip` or `v1.0.0.tar.gz`. The full path segment is `{ref}.{format}`.
+<ParamField path="archive" type="string" required>
+  Ref and format combined, e.g. `main.zip` or `v1.0.0.tar.gz`.
 </ParamField>
 
 ### Example request

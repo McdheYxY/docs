@@ -1,7 +1,7 @@
 ---
-title: "REST API Endpoints for Organization Teams"
+title: "Gogs REST API: Organization Teams Management Guide"
 sidebarTitle: "Teams"
-description: "List teams in an organization and manage team members and repositories via the Gogs administration API."
+description: "List organization teams and manage team members and repositories in Gogs. Covers GET /orgs/{orgname}/teams and admin endpoints under /admin/teams/{teamid}."
 ---
 
 Teams define a group of users within an organization with a shared level of access to a set of repositories. The listing endpoint is available to organization members, while the create, membership, and repository management endpoints require admin privileges.
@@ -123,7 +123,7 @@ Returns `201 Created` with the new team object.
 
 ## Add team membership (admin)
 
-<code>PUT /admin/teams/\{id\}/members/\{username\}</code>
+<code>PUT /admin/teams/\{teamid\}/members/\{username\}</code>
 
 Adds a user to a team. If the user is already a member, this call is idempotent and returns the same success response.
 
@@ -131,7 +131,7 @@ Adds a user to a team. If the user is already a member, this call is idempotent 
 
 ### Path parameters
 
-<ParamField path="id" type="string" required>
+<ParamField path="teamid" type="string" required>
   The numeric ID of the team.
 </ParamField>
 
@@ -155,7 +155,7 @@ Returns `204 No Content` on success. No body is returned.
 
 ## Remove team membership (admin)
 
-<code>DELETE /admin/teams/\{id\}/members/\{username\}</code>
+<code>DELETE /admin/teams/\{teamid\}/members/\{username\}</code>
 
 Removes a user from a team. This does not delete the user's account.
 
@@ -163,7 +163,7 @@ Removes a user from a team. This does not delete the user's account.
 
 ### Path parameters
 
-<ParamField path="id" type="string" required>
+<ParamField path="teamid" type="string" required>
   The numeric ID of the team.
 </ParamField>
 
@@ -187,7 +187,7 @@ Returns `204 No Content` on success. No body is returned.
 
 ## List all members of a team (admin)
 
-<code>GET /admin/teams/\{id\}/members</code>
+<code>GET /admin/teams/\{teamid\}/members</code>
 
 Returns all users who are members of the specified team.
 
@@ -195,7 +195,7 @@ Returns all users who are members of the specified team.
 
 ### Path parameters
 
-<ParamField path="id" type="string" required>
+<ParamField path="teamid" type="string" required>
   The numeric ID of the team.
 </ParamField>
 
@@ -240,7 +240,7 @@ Returns `200 OK` with an array of user objects.
 
 ## Add or update team repository (admin)
 
-<code>PUT /admin/teams/\{id\}/repos/\{reponame\}</code>
+<code>PUT /admin/teams/\{teamid\}/repos/\{reponame\}</code>
 
 Grants a team access to a repository, or updates the team's access if it already has a relationship with that repository.
 
@@ -248,7 +248,7 @@ Grants a team access to a repository, or updates the team's access if it already
 
 ### Path parameters
 
-<ParamField path="id" type="string" required>
+<ParamField path="teamid" type="string" required>
   The numeric ID of the team.
 </ParamField>
 
@@ -272,7 +272,7 @@ Returns `204 No Content` on success. No body is returned.
 
 ## Remove team repository (admin)
 
-<code>DELETE /admin/teams/\{id\}/repos/\{reponame\}</code>
+<code>DELETE /admin/teams/\{teamid\}/repos/\{reponame\}</code>
 
 Revokes a team's access to a repository. The repository itself is not deleted.
 
@@ -280,7 +280,7 @@ Revokes a team's access to a repository. The repository itself is not deleted.
 
 ### Path parameters
 
-<ParamField path="id" type="string" required>
+<ParamField path="teamid" type="string" required>
   The numeric ID of the team.
 </ParamField>
 

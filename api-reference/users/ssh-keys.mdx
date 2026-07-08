@@ -1,7 +1,7 @@
 ---
-title: "REST API Endpoints for SSH Public Keys"
+title: "Gogs REST API: SSH Public Key Management for Users"
 sidebarTitle: "SSH Keys"
-description: "Manage SSH public keys for your account and other users. Create, list, get, and delete keys via GET and POST /user/keys endpoints."
+description: "Manage SSH public keys on your Gogs account: list, add, retrieve, and delete your own keys, or view SSH keys belonging to any other user."
 ---
 
 SSH public keys can be added to your Gogs account to enable passwordless Git operations over SSH. These endpoints let you manage your own keys and inspect keys belonging to other users.
@@ -223,7 +223,7 @@ curl --request DELETE \
 
 ### Response
 
-```
+```text
 204 No Content
 ```
 

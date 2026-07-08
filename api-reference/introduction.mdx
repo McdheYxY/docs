@@ -1,7 +1,7 @@
 ---
-title: "Gogs REST API v1 Overview"
+title: "Gogs REST API Reference: Introduction and Overview"
 sidebarTitle: "Overview"
-description: "The Gogs REST API follows GitHub API v3 conventions. All endpoints are under /api/v1 and return JSON. Authenticate with access tokens."
+description: "The Gogs REST API follows GitHub API v3 conventions. All endpoints live under /api/v1 and return JSON. Authenticate with Basic auth or access tokens."
 ---
 
 The Gogs API provides a RESTful interface for interacting with your Gogs instance programmatically. It follows a format similar to the [GitHub REST API v3](https://developer.github.com/v3/).
@@ -16,7 +16,7 @@ The API is bundled with every Gogs installation — no additional setup is requi
 
 All Gogs APIs are under **v1** using the request path prefix `/api/v1`. For example:
 
-```
+```text
 https://gogs.example.com/api/v1
 ```
 
@@ -24,14 +24,14 @@ https://gogs.example.com/api/v1
 
 All data is sent and received as **JSON** unless specified otherwise.
 
-```
+```text
 HTTP/2 200
 Content-Type: application/json; charset=UTF-8
 ```
 
 All timestamps are returned in **RFC 3339** format:
 
-```
+```text
 YYYY-MM-DDTHH:MM:SSZ
 2006-01-02T15:04:05Z07:00
 ```
@@ -79,7 +79,7 @@ Page numbering is **1-based**. Omitting `?page` returns the first page.
 
 Pagination info is included in the [Link header](http://tools.ietf.org/html/rfc5988) of each response. Use these values to navigate between pages programmatically rather than constructing URLs manually.
 
-```
+```text
 Link: <https://gogs.example.com/api/v1/repos/alice/hello/issues?page=3>; rel="next",
   <https://gogs.example.com/api/v1/repos/alice/hello/issues?page=50>; rel="last"
 ```

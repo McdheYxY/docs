@@ -1,7 +1,7 @@
 ---
 title: "Run Gogs as a System Service"
 sidebarTitle: "Run as Service"
-description: "Set up Gogs to start automatically on boot using systemd, init.d, OpenRC on Linux, or sc.exe and NSSM on Windows."
+description: "Configure Gogs to start automatically on boot and restart on crash using systemd, init.d, or OpenRC on Linux, and sc.exe or NSSM on Windows."
 ---
 
 Running Gogs as a system service ensures it starts automatically on boot and restarts if it crashes. Choose the init system or service manager that matches your operating system.
@@ -230,7 +230,7 @@ On Windows, Gogs can run as a native Windows service using either the builtin `m
 
     Open Notepad as Administrator and edit `C:\Windows\System32\drivers\etc\hosts`:
 
-    ```
+    ```text
     # Gogs local HTTPd
     127.0.1.1        gogs
     ```
@@ -255,7 +255,7 @@ On Windows, Gogs can run as a native Windows service using either the builtin `m
 
     You should see:
 
-    ```
+    ```text
     The gogs service is starting.
     The gogs service was started successfully.
     ```
@@ -327,13 +327,13 @@ On Windows, Gogs can run as a native Windows service using either the builtin `m
 
     You should see:
 
-    ```
+    ```text
     gogs: START: The operation completed successfully.
     ```
 
     Verify by checking `C:\gogs\log\gogs-nssm.txt` for Gogs startup output, ending with lines like:
 
-    ```
+    ```text
     [I] Run Mode: Production
     [I] Listen: http://127.0.1.1:80
     ```

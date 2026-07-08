@@ -4,7 +4,7 @@ sidebarTitle: "Reverse Proxy"
 description: "Configure Caddy, NGINX, Apache, lighttpd, or IIS as a reverse proxy in front of Gogs, with HTTPS, subpath support, and large file upload settings."
 ---
 
-Running Gogs behind a reverse proxy allows you to serve it on standard ports (80/443) with a clean URL in the browser address bar, add TLS termination, and integrate with existing web server infrastructure.
+Running Gogs behind a reverse proxy allows you to serve it on standard ports (80/443) with a clean and nice URL in the browser address bar, add TLS termination, and integrate with existing web server infrastructure.
 
 <Note>
   Always set `EXTERNAL_URL` in your `custom/conf/app.ini` to match the actual URL users will access. When using a reverse proxy for TLS termination, keep `PROTOCOL = http` in Gogs and set `EXTERNAL_URL` to `https://`. The reverse proxy handles encryption; Gogs communicates with it over plain HTTP on the local network.
@@ -18,7 +18,7 @@ Running Gogs behind a reverse proxy allows you to serve it on standard ports (80
 
     Add the following server block to your `Caddyfile` and reload:
 
-    ```
+    ```caddy
     gogs.example.com {
         proxy / http://localhost:3000
     }
@@ -37,7 +37,7 @@ Running Gogs behind a reverse proxy allows you to serve it on standard ports (80
 
     To serve Gogs under a subpath, note the trailing `/`:
 
-    ```
+    ```caddy
     example.com {
         proxy /gogs/ http://localhost:3000
     }
@@ -257,7 +257,7 @@ Running Gogs behind a reverse proxy allows you to serve it on standard ports (80
 
     Add the following to your lighttpd configuration:
 
-    ```
+    ```nginx
     server.modules += ( "mod_proxy" )
 
     $HTTP["host"] == "gogs.example.com" {
@@ -278,7 +278,7 @@ Running Gogs behind a reverse proxy allows you to serve it on standard ports (80
       Subpath support requires lighttpd **1.4.46 or later** for the `proxy.header` directive.
     </Note>
 
-    ```
+    ```nginx
     server.modules += ( "mod_proxy" )
 
     $HTTP["url"] =~ "^/gogs/" {

@@ -1,8 +1,10 @@
 ---
-title: "Troubleshoot Common Gogs Issues"
+title: "Troubleshooting Guide for Common Gogs Installation Issues"
 sidebarTitle: "Troubleshooting"
-description: "Diagnose and fix common Gogs problems across SSH, Git, database, email, Windows, and general configuration issues."
+description: "Diagnose and fix common Gogs problems: SSH connection issues, Git errors, database configuration, email delivery, and Windows-specific setup."
 ---
+
+This guide covers common problems you may encounter when installing, configuring, or running Gogs, organized by category. Expand a section to see the cause and fix.
 
 ## SSH
 
@@ -39,7 +41,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="fatal: 'XX/XX.git' does not appear to be a git repository">
     **Error:**
 
-    ```
+    ```text
     fatal: 'XX/XX.git' does not appear to be a git repository
     ```
 
@@ -53,7 +55,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="repo.NewRepoContext(fail to set git user.email)">
     **Error:**
 
-    ```
+    ```text
     repo.NewRepoContext(fail to set git user.email):
     ```
 
@@ -69,7 +71,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="Error 1071: Specified key was too long (MySQL)">
     **Error:**
 
-    ```
+    ```text
     Error 1071: Specified key was too long; max key length is 1000 bytes
     ```
 
@@ -88,7 +90,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="This server only supports the insecure old password authentication">
     **Error:**
 
-    ```
+    ```text
     Database setting is not correct: This server only supports the insecure old password authentication.
     ```
 
@@ -123,7 +125,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="gomail: could not send email — Auth: 535">
     **Error:**
 
-    ```
+    ```text
     gomail: could not send email 1: Auth: 535
     ```
 
@@ -143,7 +145,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="Cygwin path conflict with native Windows paths">
     **Error:**
 
-    ```
+    ```text
     cygwin warning: MS-DOS style path detected ...
     fatal: '/cygdrive/d/.../C:\Users\...' does not appear to be a git repository
     ```
@@ -156,7 +158,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="CSS loaded with wrong MIME type (application/x-css)">
     **Error:**
 
-    ```
+    ```text
     Resource interpreted as Stylesheet but transferred with MIME type application/x-css
     ```
 
@@ -184,7 +186,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="Error 1062: Duplicate entry for key 'UQE_public_key_name'">
     **Error:**
 
-    ```
+    ```text
     Error 1062: Duplicate entry 'Unknown-Mac' for key 'UQE_public_key_name'
     ```
 
@@ -204,7 +206,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="Permission denied when creating the session data directory">
     **Error:**
 
-    ```
+    ```text
     [Macaron] PANIC: session(start): mkdir data: permission denied
     ```
 
@@ -216,7 +218,7 @@ description: "Diagnose and fix common Gogs problems across SSH, Git, database, e
   <Accordion title="remote rejected: hook declined">
     **Error:**
 
-    ```
+    ```text
     ! [remote rejected] master -> master (hook declined)
     ```
 

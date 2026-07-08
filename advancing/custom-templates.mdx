@@ -1,5 +1,5 @@
 ---
-title: "Customize Gogs Templates and Static Files"
+title: "Override Templates and Inject Custom Content in Gogs"
 sidebarTitle: "Custom Templates"
 description: "Override Gogs HTML templates, replace static assets, and inject custom CSS or JavaScript into every page using the custom/ directory."
 ---
@@ -16,7 +16,7 @@ Replace any HTML template (including email templates) by placing a customized co
 
 For example, to customize the home page, copy `templates/home.tmpl` from the Gogs source and save your edited version to:
 
-```
+```text
 custom/templates/home.tmpl
 ```
 
@@ -28,7 +28,7 @@ custom/templates/home.tmpl
 
 Replace static assets — CSS, JavaScript, images — by placing your versions under `custom/public/` at the same relative path. For example, to replace the site favicon:
 
-```
+```text
 custom/public/img/favicon.png
 ```
 
@@ -49,7 +49,7 @@ Inject HTML into every page without touching any core template. This is the **re
   <Step title="Create the CSS file">
     Create the directory `custom/public/css/` if it does not already exist, then create your stylesheet:
 
-    ```
+    ```text
     custom/public/css/custom.css
     ```
 

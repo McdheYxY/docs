@@ -1,7 +1,7 @@
 ---
-title: "Configure External Authentication Sources"
+title: "Set Up LDAP, SMTP, PAM, and HTTP Header Authentication"
 sidebarTitle: "Authentication"
-description: "Connect Gogs to LDAP, SMTP, PAM, or HTTP header authentication. Configure sources via the Admin Panel or config files in custom/conf/auth.d/."
+description: "Connect Gogs to LDAP, SMTP, PAM, or HTTP header authentication. Configure sources via the Admin Panel or INI files in custom/conf/auth.d/."
 ---
 
 Gogs supports several external authentication backends in addition to its built-in user accounts. Configure sources in **Admin Panel > Authentication Sources**, or by placing `.conf` files in `custom/conf/auth.d/`. Each `.conf` file describes one source in INI format, is keyed by `id`, and is loaded once at startup.
@@ -41,13 +41,13 @@ The following fields apply to both Bind DN and Simple Auth configurations:
 
 You can also filter on group membership inside **User Filter** when the User DN object has `memberOf` attributes:
 
-```
+```ldif
 (&(objectClass=posixAccount)(uid=%s)(memberOf=cn=gogs_users,cn=groups,dc=mydomain,dc=com))
 ```
 
 With Bind DN, the User Filter can match against multiple attributes at once:
 
-```
+```ldif
 (&(objectClass=Person)(|(uid=%s)(mail=%s)(mobile=%s)))
 ```
 
@@ -77,7 +77,7 @@ Optionally verify LDAP group membership using the following fields:
 | Field | Required | Description | Example |
 |---|---|---|---|
 | **Group Search Base DN** | No | The LDAP base under which groups will be searched. | `ou=group,dc=mydomain,dc=com` |
-| **Group Filter** | No | An LDAP filter specifying which groups grant access. | `(&#124;(cn=gogs_users)(cn=admins))` |
+| **Group Filter** | No | An LDAP filter specifying which groups grant access. | `(\|(cn=gogs_users)(cn=admins))` |
 | **Group Attribute Containing List of Users** | No | The multi-valued group attribute listing members. | `memberUid` or `member` |
 | **User Attribute Listed in Group** | No | The user attribute referenced by the group membership attribute. | `uid` or `dn` |
 
@@ -212,6 +212,7 @@ SMTP authentication lets Gogs verify user credentials by logging in to your SMTP
 | **Allowed Domains** | No | Restrict login to specific email domains. Separate multiple domains with commas. | `gogs.io,mydomain.com` |
 | **Enable TLS Encryption** | No | Enable TLS for the authentication connection. | — |
 | **Skip TLS Verify** | No | Disable TLS certificate verification. | — |
+| **This Authentication is Activated** | No | Enable or disable this authentication source. | — |
 
 ### Configuration File
 

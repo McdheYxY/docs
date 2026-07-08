@@ -1,5 +1,5 @@
 ---
-title: "Localize Gogs for Multiple Languages"
+title: "Manage Gogs Interface Languages and Custom Translations"
 sidebarTitle: "Localization"
 description: "Configure the languages available in Gogs, contribute translations via Crowdin, and override specific strings with custom locale files."
 ---
@@ -52,7 +52,7 @@ If you spot an incorrectly translated string in the Gogs UI, search for it on Cr
 
 To test a translation file without committing it to your repository, copy the locale file to:
 
-```
+```text
 custom/conf/locale/<file>
 ```
 
@@ -62,7 +62,7 @@ Then restart Gogs to load the updated strings.
 
 To override individual strings from the official translation for your language, create a custom locale file at:
 
-```
+```text
 custom/conf/locale/locale_<lang>.ini
 ```
 

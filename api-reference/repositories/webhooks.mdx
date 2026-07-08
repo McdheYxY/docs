@@ -1,11 +1,10 @@
 ---
-title: "REST API Endpoints for Repository Webhooks"
+title: "Gogs REST API: Repository Webhook Management Endpoints"
 sidebarTitle: "Webhooks"
-description: "Create, list, edit, and delete repository webhooks programmatically via the Gogs REST API. POST /repos/{owner}/{repo}/hooks."
+description: "Create, list, edit, and delete webhooks via the Gogs REST API. Supports gogs, slack, discord, and dingtalk hook types at /repos/{owner}/{repo}/hooks."
 ---
 
-
-All endpoints are relative to your Gogs base URL: `https://{your-gogs-host}/api/v1`
+Use these endpoints to configure webhooks that deliver HTTP payloads to your services whenever repository events occur. All paths are relative to your base URL: `https://{your-gogs-host}/api/v1`
 
 ## Authentication
 

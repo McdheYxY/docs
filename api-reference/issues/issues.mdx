@@ -1,7 +1,7 @@
 ---
-title: "REST API Endpoints for Issues"
+title: "Gogs REST API: Create, List, and Edit Repository Issues"
 sidebarTitle: "Issues"
-description: "Create, read, update, and list issues in Gogs repositories. POST /repos/{owner}/{repo}/issues and related endpoints."
+description: "Create, read, update, and list issues in a Gogs repository. Covers POST /repos/{owner}/{repo}/issues, GET, PATCH, and GET /user/issues."
 ---
 
 Issues are the primary way to track bugs, enhancements, and tasks within a Gogs repository. All issue endpoints require authentication via a personal access token.
@@ -279,7 +279,7 @@ Returns `200 OK` with the updated issue object.
 
 <code>GET /repos/\{owner\}/\{repo\}/issues</code>
 
-Returns a list of all issues for the specified repository. By default, only open issues are returned.
+Returns a list of all issues for the specified repository. By default, only open issues are returned. Use the query parameters to filter by state, type, label, milestone, or assignee.
 
 **Authentication:** `Authorization: token {YOUR_ACCESS_TOKEN}` _(required)_
 
@@ -293,11 +293,37 @@ Returns a list of all issues for the specified repository. By default, only open
   The name of the repository.
 </ParamField>
 
+### Query parameters
+
+<ParamField query="state" type="string" default="open">
+  Filter issues by state. One of `open` or `closed`.
+</ParamField>
+
+<ParamField query="type" type="string">
+  Filter by issue type. One of `issues` or `pulls` (pull requests).
+</ParamField>
+
+<ParamField query="labels" type="string">
+  A comma-separated list of label names to filter by (e.g., `bug,enhancement`).
+</ParamField>
+
+<ParamField query="milestone" type="string">
+  Filter by milestone title or `*` for all milestones, or `none` for issues with no milestone.
+</ParamField>
+
+<ParamField query="assignee" type="string">
+  Filter by the assignee's username, or `none` for unassigned issues.
+</ParamField>
+
+<ParamField query="page" type="integer">
+  Page number for paginated results. Defaults to `1`.
+</ParamField>
+
 ### Example request
 
 ```bash
 curl --request GET \
-  --url https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues \
+  --url 'https://gogs.example.com/api/v1/repos/{owner}/{repo}/issues?state=open&labels=bug&page=1' \
   --header 'Authorization: token YOUR_ACCESS_TOKEN'
 ```
 
